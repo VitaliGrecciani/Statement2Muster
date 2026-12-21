@@ -810,7 +810,10 @@ class ErsteVisaCardParser:
     def parse_with_metadata(self, pdf_bytes: bytes, filename: str = "") -> Dict[str, Any]:
         file_tag = hashlib.sha256((filename or "visa").encode("utf-8")).hexdigest()[:8]
         transactions: List[Dict[str, Any]] = []
-        warnings: List[str] = []
+        warnings: List[str] = [
+            "Erste Visa – als Buchungsdatum gilt die Spalte „Buchung“ der PDF-Abrechnung. "
+            "Das Datum im Onlinebanking kann abweichen."
+        ]
         unparsed_errors: List[str] = []
 
         account_holder = "s Visa Card Business"

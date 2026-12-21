@@ -1,0 +1,3 @@
+# Keep packaged upstream modules and the license identical to their npm bytes.
+extension/lib/*.min.js -text
+extension/lib/LICENSE-pdfjs.txt -text

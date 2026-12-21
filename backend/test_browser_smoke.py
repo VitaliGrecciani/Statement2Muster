@@ -98,7 +98,7 @@ async def _attach_asgi_api_bridge(
         url = route.request.url
         if not url.startswith(api_origin):
             # Block external fonts/analytics cleanly so Playwright tests never depend on external network
-            if url.startswith("http://127.0.0.1:") or url.startswith("http://localhost:") or url.startswith("blob:") or url.startswith("data:"):
+            if url.startswith("chrome-extension://") or url.startswith("http://127.0.0.1:") or url.startswith("http://localhost:") or url.startswith("blob:") or url.startswith("data:"):
                 await route.continue_()
             else:
                 await route.abort()
@@ -339,6 +339,7 @@ async def test_playwright_extension_real_pdfjs_and_backend_flows(ext_dir_name):
                         files=[{"name": "erste_backend.pdf", "mimeType": "application/pdf", "buffer": erste_pdf}],
                     )
                     await page_on.click("#upload-fmt-bmd-bankauszug")
+                    await page_on.check("#consent")
                     await page_on.click("#convert-btn")
                     await page_on.wait_for_selector("#preview-view:not(.hidden)")
                     assert await page_on.is_disabled("#btn-download-csv")
@@ -359,6 +360,7 @@ async def test_playwright_extension_real_pdfjs_and_backend_flows(ext_dir_name):
                     )
                     await page_on.click("#upload-fmt-datev")
                     await page_on.check("#valuta-as-booking")
+                    await page_on.check("#consent")
                     await page_on.click("#convert-btn")
                     await page_on.wait_for_function("!document.getElementById('btn-download-csv').disabled")
                     assert await page_on.inner_text("#preview-count") == "13"
@@ -393,6 +395,7 @@ async def test_playwright_extension_real_pdfjs_and_backend_flows(ext_dir_name):
                         "#file-input",
                         files=[{"name": "erste_timeout.pdf", "mimeType": "application/pdf", "buffer": erste_pdf}],
                     )
+                    await page_to.check("#consent")
                     await page_to.click("#convert-btn")
                     await page_to.wait_for_function("document.getElementById('status-text').textContent.includes('Zeitüberschreitung')")
                     assert not await page_to.is_disabled("#convert-btn")
@@ -426,6 +429,7 @@ async def test_playwright_extension_real_pdfjs_and_backend_flows(ext_dir_name):
                     )
                     await page_ex.click("#upload-fmt-datev")
                     await page_ex.check("#valuta-as-booking")
+                    await page_ex.check("#consent")
                     await page_ex.click("#convert-btn")
                     await page_ex.wait_for_function("!document.getElementById('btn-download-csv').disabled")
 

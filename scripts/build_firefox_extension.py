@@ -19,16 +19,11 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 CHROME_DIR = ROOT_DIR / "extension"
 FIREFOX_DIR = ROOT_DIR / "extension_firefox_build"
 
-FIREFOX_BACKGROUND_JS = """// Safe background script supporting both Firefox sidebarAction and Chrome sidePanel
-if (typeof browser !== 'undefined' && browser.action && browser.sidebarAction) {
-  browser.action.onClicked.addListener(() => {
-    browser.sidebarAction.open().catch((err) => console.error("Error opening sidebar:", err));
+FIREFOX_BACKGROUND_JS = """browser.action.onClicked.addListener(() => {
+  browser.sidebarAction.open().catch(() => {
+    browser.tabs.create({url: browser.runtime.getURL("sidepanel.html?mode=tab")});
   });
-} else if (typeof chrome !== 'undefined' && chrome.sidePanel && chrome.sidePanel.setPanelBehavior) {
-  chrome.sidePanel
-    .setPanelBehavior({ openPanelOnActionClick: true })
-    .catch((error) => console.error("Error setting sidePanel behavior:", error));
-}
+});
 """
 
 
@@ -37,12 +32,15 @@ def transform_manifest(chrome_manifest: dict) -> dict:
     manifest["name"] = "Statement2Muster DACH • DATEV & BMD"
     manifest["permissions"] = [p for p in manifest.get("permissions", []) if p != "sidePanel"]
     manifest.pop("side_panel", None)
+    manifest.pop("minimum_chrome_version", None)
     manifest["background"] = {"scripts": ["background.js"]}
     manifest["browser_specific_settings"] = {
         "gecko": {
             "id": "statement2master@banksync-dach.com",
-            "strict_min_version": "109.0",
-            "data_collection_permissions": {"required": ["none"]},
+            "strict_min_version": "142.0",
+            "data_collection_permissions": {
+                "required": ["authenticationInfo", "personallyIdentifyingInfo", "financialAndPaymentInfo"],
+            },
         }
     }
     manifest["sidebar_action"] = {
@@ -66,8 +64,9 @@ def build_firefox_extension(check_only: bool = False) -> dict:
     ff_bg_bytes = FIREFOX_BACKGROUND_JS.encode("utf-8")
 
     if not check_only:
-        if FIREFOX_DIR.exists():
-            shutil.rmtree(FIREFOX_DIR)
+        # Only update generated files. The archive is built from an explicit runtime allowlist.
+        if FIREFOX_DIR.is_symlink() or FIREFOX_DIR.resolve() != ROOT_DIR / "extension_firefox_build":
+            raise ValueError("Unexpected Firefox build path")
         FIREFOX_DIR.mkdir(parents=True, exist_ok=True)
         for src in sorted(CHROME_DIR.rglob("*")):
             if src.is_dir():

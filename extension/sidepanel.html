@@ -27,9 +27,9 @@
             <line x1="10" y1="14" x2="21" y2="3"></line>
           </svg>
         </button>
-        <div id="server-status" class="server-badge online">
+        <div id="server-status" class="server-badge">
           <span class="server-dot"></span>
-          <span id="server-status-text">Lokal aktiv (In-Memory)</span>
+          <span id="server-status-text">Verbindung wird geprüft</span>
         </div>
       </div>
     </header>
@@ -58,7 +58,7 @@
     <div id="limit-bar" class="limit-card">
       <div class="limit-left">
         <span id="limit-pulse-dot" class="limit-pulse-dot"></span>
-        <span id="limit-main-label" class="limit-main-label">Testphase: <strong id="limit-counter-text">3 Auszüge frei</strong></span>
+        <span id="limit-main-label" class="limit-main-label">Zugang wird geprüft …</span>
       </div>
       <button id="btn-open-auth" class="btn-auth-pill" title="Anmelden oder Account verwalten">
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
@@ -72,7 +72,7 @@
     <!-- 1. Upload View (Main Card) -->
     <main id="upload-view" class="main-card">
       <!-- Drag & Drop Zone -->
-      <div id="drop-zone" class="drop-zone">
+      <div id="drop-zone" tabindex="0" role="button" aria-label="Auszüge auswählen" class="drop-zone">
         <div class="drop-zone-icon">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
@@ -132,28 +132,33 @@
         <div style="font-size: 10.5px; font-weight: 850; color: var(--text-sub); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px;">Zielformat für Buchhaltung</div>
         <div class="format-options" style="display: flex; flex-direction: column; gap: 6px;">
           <label style="display: flex; align-items: center; gap: 7px; font-size: 11.5px; font-weight: 700; cursor: pointer; color: var(--text-main);">
-            <input type="radio" name="upload-export-format" value="bmd_bankauszug" id="upload-fmt-bmd-bankauszug" style="accent-color: var(--primary);"> BMD — Bankauszug CSV (22 Spalten)
+            <input type="radio" name="upload-export-format" value="bmd_bankauszug" id="upload-fmt-bmd-bankauszug" style="accent-color: var(--primary);"> BMD Bankauszug · 22 Spalten
           </label>
           <label style="display: flex; align-items: center; gap: 7px; font-size: 11.5px; font-weight: 700; cursor: pointer; color: var(--text-main);">
-            <input type="radio" name="upload-export-format" value="datev" checked id="upload-fmt-datev" style="accent-color: var(--primary);"> DATEV — EXTF Buchungsstapel
+            <input type="radio" name="upload-export-format" value="datev" checked id="upload-fmt-datev" style="accent-color: var(--primary);"> DATEV · EXTF
           </label>
           <label style="display: flex; align-items: center; gap: 7px; font-size: 11.5px; font-weight: 700; cursor: pointer; color: var(--text-main);">
-            <input type="radio" name="upload-export-format" value="bmd" id="upload-fmt-bmd" style="accent-color: var(--primary);"> BMD NTCS — bisheriges 8-Spalten-Profil
+            <input type="radio" name="upload-export-format" value="bmd" id="upload-fmt-bmd" style="accent-color: var(--primary);"> BMD NTCS · 8 Spalten
           </label>
         </div>
         <div style="margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--table-border); display: flex; align-items: flex-start; gap: 7px;">
           <input id="valuta-as-booking" type="checkbox" class="custom-checkbox" style="margin-top: 2px;">
           <label for="valuta-as-booking" style="font-size: 11px; font-weight: 700; line-height: 1.35; color: var(--text-muted); cursor: pointer;">
-            Valutadatum als Buchungsdatum verwenden (z. B. Erste Digitales Banking PDFs)
+            Bei Erste-Auszügen ohne Buchungstag das Valutadatum als Buchungsdatum übernehmen
           </label>
         </div>
       </div>
 
-      <!-- DSGVO Consent -->
-      <div class="consent-box">
-        <input id="consent" type="checkbox" class="custom-checkbox" checked>
+      <p class="format-help">BMD-Bankauszugsverbuchung mit „Transaction Booking Date“? Wählen Sie 22 Spalten. Sie können das Format auch in der Vorschau wechseln.</p>
+      <div id="history-option" class="consent-box history-option hidden">
+        <input id="keep-history" type="checkbox" class="custom-checkbox">
+        <label for="keep-history" class="consent-label">Diese CSV im lokalen Verlauf behalten (optional, bis zu 15 Dateien je Zugang).</label>
+      </div>
+      <div class="consent-box upload-consent">
+        <input id="consent" type="checkbox" class="custom-checkbox">
         <label for="consent" class="consent-label">
-          <strong>DSGVO-konform:</strong> In-Memory-Verarbeitung. Keine Speicherung auf dem Server.
+          Ich stimme der Übertragung meiner Auszüge an Statement2Muster zur Verarbeitung in Deutschland zu. Ergebnisse bleiben bis zu 10 Minuten im Server-RAM.
+          <a href="https://www.statement2muster.com/datenschutz" target="_blank" rel="noopener">Datenschutz</a>
         </label>
       </div>
 
@@ -162,11 +167,11 @@
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <polyline points="20 6 9 17 4 12"></polyline>
         </svg>
-        <span id="convert-btn-text">In DATEV (EXTF) konvertieren</span>
+        <span id="convert-btn-text">Auszug konvertieren</span>
       </button>
 
       <!-- Status Alerts -->
-      <div id="status-card" class="status-card hidden">
+      <div id="status-card" role="status" class="status-card hidden">
         <div id="status-spinner" class="spinner hidden"></div>
         <div id="status-text" class="status-text"></div>
       </div>
@@ -184,7 +189,7 @@
           </svg>
           <span>Anti-Mix Guard: Unterschiedliche Firmen/Konten erkannt!</span>
         </div>
-        <p class="conflict-subtitle">Die hochgeladenen Auszüge gehören zu verschiedenen Firmen. Sie können die Auszüge getrennt nach Firma herunterladen oder in der Tabelle filtern:</p>
+        <p class="conflict-subtitle">Bitte laden Sie für den Export jedes Konto separat hoch. Mit den Filtern prüfen Sie die einzelnen Buchungen.</p>
         <div id="conflict-list" class="conflict-groups">
           <!-- Dynamic Account Item Boxes with specific files and download buttons -->
         </div>
@@ -195,7 +200,7 @@
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <polyline points="20 6 9 17 4 12"></polyline>
         </svg>
-        <span id="duplicate-text">0 Duplikate automatisch bereinigt</span>
+        <span id="duplicate-text">Mögliche Doppelbuchungen bitte prüfen</span>
       </div>
 
       <!-- Validation / Valuta / Export Block Warning Banner -->
@@ -211,6 +216,7 @@
         <div id="preview-warning-body" class="conflict-subtitle" style="margin-top: 4px;"></div>
       </div>
 
+      <button id="retry-valuta" type="button" class="btn-convert hidden">Valutadatum übernehmen und erneut prüfen</button>
       <div class="preview-header-bar">
         <div class="preview-summary">
           <div class="summary-tag">
@@ -264,13 +270,13 @@
         <div style="font-size: 10.5px; font-weight: 850; color: var(--text-sub); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px;">Zielformat für Buchhaltung</div>
         <div class="format-options" style="display: flex; flex-direction: column; gap: 6px;">
           <label style="display: flex; align-items: center; gap: 7px; font-size: 11.5px; font-weight: 700; cursor: pointer; color: var(--text-main);">
-            <input type="radio" name="export-format" value="bmd_bankauszug" id="fmt-bmd-bankauszug" style="accent-color: var(--primary);"> BMD — Bankauszug CSV (22 Spalten)
+            <input type="radio" name="export-format" value="bmd_bankauszug" id="fmt-bmd-bankauszug" style="accent-color: var(--primary);"> BMD Bankauszug · 22 Spalten
           </label>
           <label style="display: flex; align-items: center; gap: 7px; font-size: 11.5px; font-weight: 700; cursor: pointer; color: var(--text-main);">
-            <input type="radio" name="export-format" value="datev" checked id="fmt-datev" style="accent-color: var(--primary);"> DATEV — EXTF Buchungsstapel
+            <input type="radio" name="export-format" value="datev" checked id="fmt-datev" style="accent-color: var(--primary);"> DATEV · EXTF
           </label>
           <label style="display: flex; align-items: center; gap: 7px; font-size: 11.5px; font-weight: 700; cursor: pointer; color: var(--text-main);">
-            <input type="radio" name="export-format" value="bmd" id="fmt-bmd" style="accent-color: var(--primary);"> BMD NTCS — bisheriges 8-Spalten-Profil
+            <input type="radio" name="export-format" value="bmd" id="fmt-bmd" style="accent-color: var(--primary);"> BMD NTCS · 8 Spalten
           </label>
         </div>
       </div>
@@ -317,11 +323,13 @@
         <button id="btn-clear-history" class="btn-clear-history">Verlauf leeren</button>
       </div>
 
+      <p class="consent-label" id="history-scope"></p>
+
       <!-- Pro Promo Banner -->
       <div class="pro-banner">
         <div class="pro-banner-text">
           <h4><span class="badge-pro">PRO</span> Sammel-Export & Anti-Mix Guard</h4>
-          <p>Unbegrenzte Historie & Automatische Mandantentrennung</p>
+          <p>Mehrere Auszüge pro Konto prüfen. Bei gemischten Konten wird der Export gestoppt.</p>
         </div>
         <button id="btn-upgrade-pro" class="btn-pro-unlock">Upgrade</button>
       </div>
@@ -333,7 +341,7 @@
     </section>
 
     <footer class="footer-info">
-      Statement2Muster v1.0 • In-Memory Engine • DATEV & BMD konform
+      Statement2Muster v1.0.3 · DATEV &amp; BMD
     </footer>
   </div>
 
@@ -341,94 +349,63 @@
   <div id="row-popover" class="row-popover hidden"></div>
 
   <!-- Glassmorphic Auth Modal (Google, LinkedIn, Facebook, Magic Link) -->
-  <div id="ext-auth-modal" class="modal-backdrop hidden">
+  <div id="ext-auth-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Anmelden">
     <div class="ext-modal-card glass-modal">
       <button id="btn-close-ext-modal" class="btn-close-modal" aria-label="Schließen">✕</button>
       
       <div class="modal-brand-header">
         <h3>Willkommen bei <span class="brand-wordmark">Statement<span class="brand-accent">2</span>Muster</span></h3>
-        <p class="modal-subtitle">Wählen Sie Ihren Login-Anbieter, um Ihre Auszüge zu verwalten und den <strong>PRO-Status</strong> zu aktivieren.</p>
-      </div>
-
-      <div class="social-auth-stack">
-        <!-- Direct Plan Links -->
-        <div style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px;">
-          <a href="https://buy.stripe.com/14AfZh6jr2NbedI6urebu04" target="_blank" class="btn-lemon-pro-upgrade" style="display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 10px; background: linear-gradient(135deg, #f97316 0%, #ea580c 100%); color: #ffffff; font-weight: 850; font-size: 12px; border-radius: 10px; text-decoration: none; box-shadow: 0 4px 14px rgba(249, 115, 22, 0.4); text-align: center;">
-            <span>⚡ Business PRO (29 € / Monat)</span>
-          </a>
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
-            <a href="https://buy.stripe.com/cNi6oH9vDcnL2v0dWTebu03" target="_blank" style="display: flex; align-items: center; justify-content: center; padding: 8px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); color: #ffffff; font-weight: 750; font-size: 11px; border-radius: 8px; text-decoration: none; text-align: center;">
-              <span>Starter (4,90 €/m)</span>
-            </a>
-            <a href="https://buy.stripe.com/14A00j6jrfzX2v0bOLebu05" target="_blank" style="display: flex; align-items: center; justify-content: center; padding: 8px; background: linear-gradient(135deg, rgba(99,102,241,0.2) 0%, rgba(168,85,247,0.2) 100%); border: 1px solid rgba(168,85,247,0.4); color: #ffffff; font-weight: 750; font-size: 11px; border-radius: 8px; text-decoration: none; text-align: center;">
-              <span>Lifetime (89 €)</span>
-            </a>
-          </div>
-        </div>
-
-        <!-- 1. Google Login -->
-        <button class="btn-social-auth btn-auth-google" id="btn-auth-google">
-          <svg width="17" height="17" viewBox="0 0 24 24">
-            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
-            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
-          </svg>
-          <span>Weiter mit Google</span>
-        </button>
-
-        <!-- 2. LinkedIn Login (B2B Accountants & Kanzlei) -->
-        <button class="btn-social-auth btn-auth-linkedin" id="btn-auth-linkedin">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="#0A66C2">
-            <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.46 10.9v8.37H9.2V10.9H6.46M7.83 6.25c-.9 0-1.63.73-1.63 1.63 0 .9.73 1.63 1.63 1.63.9 0 1.63-.73 1.63-1.63 0-.9-.73-1.63-1.63-1.63Z"/>
-          </svg>
-          <span>Weiter mit LinkedIn</span>
-        </button>
-
-        <!-- 3. Facebook Login -->
-        <button class="btn-social-auth btn-auth-facebook" id="btn-auth-facebook">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="#1877F2">
-            <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
-          </svg>
-          <span>Weiter mit Facebook</span>
-        </button>
-      </div>
-
-      <div class="auth-divider">
-        <span>oder per E-Mail Einmalcode (OTP)</span>
+        <p class="modal-subtitle">Melden Sie sich mit der E-Mail-Adresse Ihrer Zahlung an. Wir prüfen Ihren Tarif nach dem Login.</p>
       </div>
 
       <form id="ext-auth-form" class="ext-auth-form">
         <div id="auth-step-email">
           <div class="input-field-wrap" style="margin-bottom: 8px;">
-            <input type="email" id="ext-auth-email" placeholder="ihre-kanzlei@beispiel.de" required style="width: 100%; padding: 8px 10px; border: 1px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.3); color: #fff; border-radius: 6px; font-size: 13px;">
+            <input type="email" id="ext-auth-email" aria-label="E-Mail-Adresse" autocomplete="email" placeholder="ihre-kanzlei@beispiel.de" required style="width: 100%; padding: 8px 10px; border: 1px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.3); color: #fff; border-radius: 6px; font-size: 13px;">
           </div>
           <button type="button" id="btn-request-otp" class="btn-submit-magic" style="width: 100%; padding: 9px; background: #046a4e; color: #fff; border: none; border-radius: 6px; font-weight: 600; cursor: pointer;">Code per E-Mail anfordern</button>
         </div>
         <div id="auth-step-code" style="display: none; margin-top: 10px;">
           <p style="font-size: 12px; color: #a0aec0; margin-bottom: 6px;">6-stelligen Code eingeben, der an Ihre E-Mail gesendet wurde:</p>
           <div class="input-field-wrap" style="margin-bottom: 8px;">
-            <input type="text" id="ext-auth-code" maxlength="6" placeholder="123456" style="width: 100%; padding: 8px 10px; border: 1px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.3); color: #fff; border-radius: 6px; font-size: 16px; letter-spacing: 4px; text-align: center;">
+            <input type="text" id="ext-auth-code" aria-label="Einmalcode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456" style="width: 100%; padding: 8px 10px; border: 1px solid rgba(255,255,255,0.2); background: rgba(0,0,0,0.3); color: #fff; border-radius: 6px; font-size: 16px; letter-spacing: 4px; text-align: center;">
           </div>
           <button type="button" id="btn-verify-otp" class="btn-submit-magic" style="width: 100%; padding: 9px; background: #3182ce; color: #fff; border: none; border-radius: 6px; font-weight: 600; cursor: pointer;">Anmelden & Verifizieren</button>
           <button type="button" id="btn-back-email" style="width: 100%; margin-top: 6px; background: transparent; border: none; color: #a0aec0; font-size: 11px; cursor: pointer; text-decoration: underline;">Andere E-Mail verwenden</button>
         </div>
-        <div id="auth-status-msg" style="margin-top: 8px; font-size: 12px; display: none;"></div>
+        <div id="auth-status-msg" role="status" style="margin-top: 8px; font-size: 12px; display: none;"></div>
       </form>
 
+      <div class="auth-divider"><span>Tarife</span></div>
+      <div class="social-auth-stack">
+        <p class="billing-note" id="billing-notice"><strong>Freischaltung verzögert.</strong> Nach der Zahlung kann eine manuelle Prüfung nötig sein. Verwenden Sie dieselbe E-Mail-Adresse. Bei fehlendem Zugang bitte nicht erneut bezahlen, sondern <a href="mailto:support@statement2muster.com">support@statement2muster.com</a> kontaktieren. Keine Auszüge, Zahlungsdaten oder Codes per E-Mail senden.</p>
+        <div style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px;">
+          <a aria-describedby="billing-notice" href="https://buy.stripe.com/14AfZh6jr2NbedI6urebu04" target="_blank" rel="noopener noreferrer" class="btn-lemon-pro-upgrade" style="display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 10px; background: linear-gradient(135deg, #f97316 0%, #ea580c 100%); color: #ffffff; font-weight: 850; font-size: 12px; border-radius: 10px; text-decoration: none; box-shadow: 0 4px 14px rgba(249, 115, 22, 0.4); text-align: center;">
+            <span>⚡ Business PRO (29 € / Monat)</span>
+          </a>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+            <a aria-describedby="billing-notice" href="https://buy.stripe.com/cNi6oH9vDcnL2v0dWTebu03" target="_blank" rel="noopener noreferrer" style="display: flex; align-items: center; justify-content: center; padding: 8px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); color: #ffffff; font-weight: 750; font-size: 11px; border-radius: 8px; text-decoration: none; text-align: center;">
+              <span>Starter (4,90 €/m)</span>
+            </a>
+            <a aria-describedby="billing-notice" href="https://buy.stripe.com/14A00j6jrfzX2v0bOLebu05" target="_blank" rel="noopener noreferrer" style="display: flex; align-items: center; justify-content: center; padding: 8px; background: linear-gradient(135deg, rgba(99,102,241,0.2) 0%, rgba(168,85,247,0.2) 100%); border: 1px solid rgba(168,85,247,0.4); color: #ffffff; font-weight: 750; font-size: 11px; border-radius: 8px; text-decoration: none; text-align: center;">
+              <span>Lifetime (89 €)</span>
+            </a>
+          </div>
+        </div>
+
+      </div>
       <p class="ext-auth-footer">
-        🔒 In-Memory & DSGVO-konform • Serverstandort Frankfurt<br>
+        🔒 Anmeldung per E-Mail-Code · Server in Deutschland<br>
         <span style="display: inline-block; margin-top: 5px; font-size: 11px;">
-          <a href="https://statement2muster.com/datenschutz" target="_blank" style="color: #a0aec0; text-decoration: underline;">Datenschutz</a> • 
-          <a href="https://statement2muster.com/impressum" target="_blank" style="color: #a0aec0; text-decoration: underline;">Impressum</a> • 
-          <a href="https://statement2muster.com/agb" target="_blank" style="color: #a0aec0; text-decoration: underline;">AGB</a> • 
-          <a href="https://statement2muster.com/avv" target="_blank" style="color: #a0aec0; text-decoration: underline;">AVV (Art. 28)</a>
+          <a href="https://www.statement2muster.com/datenschutz" target="_blank" rel="noopener noreferrer" style="color: #a0aec0; text-decoration: underline;">Datenschutz</a> •
+          <a href="https://www.statement2muster.com/impressum" target="_blank" rel="noopener noreferrer" style="color: #a0aec0; text-decoration: underline;">Impressum</a> •
+          <a href="https://www.statement2muster.com/agb" target="_blank" rel="noopener noreferrer" style="color: #a0aec0; text-decoration: underline;">AGB</a> •
+          <a href="https://www.statement2muster.com/avv" target="_blank" rel="noopener noreferrer" style="color: #a0aec0; text-decoration: underline;">AVV (Art. 28)</a>
         </span>
       </p>
     </div>
   </div>
 
-  <script src="lib/pdf.min.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

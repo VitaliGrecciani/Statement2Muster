@@ -1,30 +1,15 @@
 {
   "manifest_version": 3,
   "name": "Statement2Muster DACH • DATEV & BMD Auszugskonverter",
-  "version": "1.0.2",
-  "description": "Kreditkarten- und Bankauszüge in Sekunden DATEV- & BMD-fertig konvertieren. 100% DSGVO-konform In-Memory.",
+  "version": "1.0.3",
+  "description": "Bank- und Kreditkartenauszüge aus PDF und CSV für DATEV und BMD aufbereiten. Mit Vorschau, Saldenprüfung und Export.",
   "permissions": [
     "sidePanel",
     "storage",
     "downloads"
   ],
   "host_permissions": [
-    "http://localhost:8000/*",
-    "http://127.0.0.1:8000/*",
-    "https://api.statement2muster.com/*",
-    "https://statement2muster.com/*",
-    "https://www.statement2muster.com/*",
-    "https://statement2-muster.vercel.app/*"
-  ],
-  "web_accessible_resources": [
-    {
-      "resources": [
-        "lib/pdf.worker.min.js"
-      ],
-      "matches": [
-        "<all_urls>"
-      ]
-    }
+    "https://api.statement2muster.com/*"
   ],
   "background": {
     "service_worker": "background.js"
@@ -45,10 +30,8 @@
     "48": "icon_48.png",
     "128": "icon_128.png"
   },
-  "browser_specific_settings": {
-    "gecko": {
-      "id": "statement2muster@statement2muster.com",
-      "strict_min_version": "109.0"
-    }
+  "minimum_chrome_version": "116",
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'none'; worker-src 'self'; connect-src 'self' https://api.statement2muster.com"
   }
 }

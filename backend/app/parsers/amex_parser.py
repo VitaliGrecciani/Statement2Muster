@@ -219,6 +219,14 @@ class UniversalBankStatementParser:
                 p1_text = pdf.pages[0].extract_text() or ""
                 logger.info(f"{tag} Page 1 extracted ({len(p1_text)} chars)")
 
+                # Invoices often contain dates, IBANs and totals which look like postings.
+                if (re.search(r"\b(?:rechnung|rechnungsnummer|rechnungsnr|invoice|faktura)\b", p1_text, re.I)
+                        and not re.search(r"\b(?:kontoauszug|kontoumsätze|bank statement|account statement|buchungstag|buchungsdatum|valuta|kontostand|kartenabrechnung|monatsrechnung|anfangssaldo|endsaldo)\b", p1_text, re.I)):
+                    raise HTTPException(
+                        status_code=422,
+                        detail="Rechnung erkannt. Bitte einen Bank- oder Kreditkartenauszug hochladen."
+                    )
+
                 # Year detection
                 year_match = re.search(r"(?:per|vom|Zeitraum|Datum|Auszug\s+Nr\.?|Rechnungsabschluss)\s*(?:[0-9\.\-\s/]+)?\b(\d{1,2})\.(\d{1,2})\.(\d{2,4})\b", p1_text, re.IGNORECASE)
                 if year_match:

@@ -1,10 +1,32 @@
 import json
 from starlette.middleware.base import BaseHTTPMiddleware
+from starlette.datastructures import MutableHeaders
 from starlette.requests import Request
 from starlette.responses import Response
 from app.core.config import settings
 from app.core.security import decode_access_token
 from fastapi import HTTPException
+
+class PrivateResponseMiddleware:
+    """Apply the same retention policy to errors, validation and early auth responses."""
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope['type'] != 'http' or scope['method'] == 'OPTIONS' or not (
+            scope['path'].startswith(('/api/v1/', '/v1/gpt/', '/mcp', '/auth/'))
+            and scope['path'] not in ('/api/v1/health', '/api/v1/healthz', '/auth/jwks.json')
+        ):
+            return await self.app(scope, receive, send)
+
+        async def send_private(message):
+            if message['type'] == 'http.response.start':
+                MutableHeaders(scope=message)['Cache-Control'] = 'no-store, private'
+            await send(message)
+
+        await self.app(scope, receive, send_private)
+
 
 class EarlyAuthAndBudgetMiddleware(BaseHTTPMiddleware):
     """
@@ -20,6 +42,10 @@ class EarlyAuthAndBudgetMiddleware(BaseHTTPMiddleware):
         is_mcp = clean_path in ("/api/v1/mcp", "/mcp")
         limit_bytes = getattr(settings, "MAX_MCP_PAYLOAD_BYTES", 10 * 1024 * 1024) if is_mcp else settings.MAX_BATCH_SIZE_BYTES
         limit_desc = f"{limit_bytes // (1024*1024)} MiB"
+        # File limits exclude multipart boundaries. Cap the envelope separately, then
+        # enforce the exact sum of file lengths before parsing or reserving quota.
+        if is_primary_convert and request.headers.get("content-type", "").split(";", 1)[0].strip().lower() == "multipart/form-data":
+            limit_bytes += 64 * 1024
 
         if is_primary_convert or is_gpt_convert or is_mcp:
             # 1. Early Content-Length check (DoS budget)

@@ -49,6 +49,11 @@ gpt_free_tier_tracker = BoundedMemoryCache(
 _anon_quota_lock = threading.Lock()
 
 # Standard verified Stripe pricing checkout links
+ACTIVATION_NOTICE = (
+    "Freischaltung verzögert. Nach der Zahlung kann eine manuelle Prüfung nötig sein. "
+    "Verwenden Sie Ihre Anmelde-E-Mail. Bei fehlendem Zugang bitte nicht erneut bezahlen. "
+    "Kontakt: support@statement2muster.com"
+)
 STRIPE_LINKS = {
     "starter": "https://buy.stripe.com/cNi6oH9vDcnL2v0dWTebu03",
     "pro": "https://buy.stripe.com/14AfZh6jr2NbedI6urebu04",
@@ -633,7 +638,8 @@ async def gpt_convert_statement(
                     ),
                     notes=[
                         f"Demo-Modus: Kontingent ({MAX_FREE_CONVERSIONS} Auszüge) für diese Session erreicht.",
-                        "Melden Sie sich mit Ihrem Pro-Account an oder erwerben Sie ein Abonnement.",
+                        "Melden Sie sich mit Ihrem bestehenden Konto an oder erwerben Sie ein Abonnement.",
+                        ACTIVATION_NOTICE,
                         "Starter: €4.90 / Monat (20 Auszüge monatlich)",
                         "Business Pro: €29.00 / Monat (Unbegrenzte Auszüge & Multi-Upload)"
                     ],
@@ -884,7 +890,7 @@ async def gpt_convert_statement(
         ),
         preview_csv=preview_text,
         free_tier_status=ft_status,
-        notes=notes,
+        notes=[*notes, ACTIVATION_NOTICE],
         upgrade_info=STRIPE_LINKS
     )
 

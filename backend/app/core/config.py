@@ -7,7 +7,7 @@ from cryptography.hazmat.primitives import serialization
 
 class Settings(BaseSettings):
     PROJECT_NAME: str = "Statement2Muster API"
-    VERSION: str = "1.0.17"
+    VERSION: str = "1.0.18"
     ENVIRONMENT: str = "development"
     
     # Database

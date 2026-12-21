@@ -260,6 +260,8 @@ async def test_regression_4_byte_budgets_chunked_and_per_file():
 
         # 1. Chunked stream test with reduced budget
         old_batch = settings.MAX_BATCH_SIZE_BYTES
+        # Test the raw stream guard independently from the per-file checks. The browser
+        # multipart envelope has its own 64 KiB allowance above the file total.
         settings.MAX_BATCH_SIZE_BYTES = 100
         boundary = "TestBoundary123"
         csv_data = b"Datum;Text;Betrag\n01.01.2025;OversizedChunkedPayloadDataExceedingLimit;500,00\n"
@@ -267,6 +269,7 @@ async def test_regression_4_byte_budgets_chunked_and_per_file():
             f"--{boundary}\r\nContent-Disposition: form-data; name=\"files\"; filename=\"test.csv\"\r\nContent-Type: text/csv\r\n\r\n".encode()
             + csv_data + f"\r\n--{boundary}--\r\n".encode()
         )
+        body = body.replace(b"OversizedChunkedPayloadDataExceedingLimit", b"X" * (65 * 1024))
         async def stream_chunks():
             yield body[:60]
             yield body[60:]

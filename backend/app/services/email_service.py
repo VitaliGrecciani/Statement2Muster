@@ -40,7 +40,7 @@ class EmailDeliveryService:
         entry = {
             "timestamp": datetime.datetime.now(datetime.timezone.utc).isoformat(),
             "recipient": recipient,
-            "subject": "Your Statement2Muster Verification Code",
+            "subject": "Ihr Anmeldecode für Statement2Muster",
             "code": code,
             "expires_at": expires_at.isoformat()
         }
@@ -81,36 +81,43 @@ class EmailDeliveryService:
 
             import asyncio
             import smtplib
+            import ssl
             from email.message import EmailMessage
 
             msg = EmailMessage()
             msg["From"] = getattr(settings, "SMTP_FROM", "no-reply@statement2muster.com")
             msg["To"] = recipient
             msg["Subject"] = entry["subject"]
-            msg.set_content(f"Your Statement2Muster login code is: {code}\nThis code expires in 10 minutes.")
+            msg.set_content(
+                f"Ihr Anmeldecode für Statement2Muster lautet {code}.\n\n"
+                "Der Code ist 10 Minuten gültig. Geben Sie ihn nur auf der Website oder in der "
+                "Erweiterung von Statement2Muster ein. Teilen Sie ihn mit niemandem, auch nicht mit dem Support.\n\n"
+                "Sie haben keinen Code angefordert? Dann können Sie diese E-Mail ignorieren."
+            )
 
             def _send_sync():
                 port = getattr(settings, "SMTP_PORT", 587)
                 username = getattr(settings, "SMTP_USER", None)
                 password = getattr(settings, "SMTP_PASSWORD", None)
+                context = ssl.create_default_context()
                 if port == 465:
-                    with smtplib.SMTP_SSL(smtp_host, port, timeout=10) as server:
+                    with smtplib.SMTP_SSL(smtp_host, port, timeout=10, context=context) as server:
                         if username and password:
                             server.login(username, password)
                         server.send_message(msg)
                 else:
                     with smtplib.SMTP(smtp_host, port, timeout=10) as server:
-                        server.starttls()
+                        server.starttls(context=context)
                         if username and password:
                             server.login(username, password)
                         server.send_message(msg)
 
             try:
                 await asyncio.to_thread(_send_sync)
-                logger.info(f"Verification email successfully delivered to {recipient} via SMTP.")
+                logger.info("Verification email accepted by SMTP server.")
                 return True
             except Exception as e:
-                logger.error(f"Failed to send email via SMTP to {recipient}: {e}")
+                logger.error("Verification email failed via SMTP (%s).", type(e).__name__)
                 return False
 
         else:

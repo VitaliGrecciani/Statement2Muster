@@ -56,7 +56,7 @@
           "@type": "Offer",
           "price": "0",
           "priceCurrency": "EUR",
-          "description": "3 kostenlose Konvertierungen ohne Registrierung"
+          "description": "3 kostenlose Konvertierungen nach Anmeldung"
         },
         "publisher": {
           "@type": "Organization",
@@ -73,7 +73,7 @@
             "name": "Wie sicher sind meine Bank- und Kreditkartendaten?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Auszugsdateien werden während der Verarbeitung im Arbeitsspeicher unseres Servers in Frankfurt gehalten. Sie werden nicht dauerhaft als Datei oder in einer Datenbank gespeichert."
+              "text": "Auszugsdateien werden während der Verarbeitung im Arbeitsspeicher unseres Servers in Nürnberg gehalten. Sie werden nicht dauerhaft als Datei oder in einer Datenbank gespeichert."
             }
           },
           {
@@ -123,7 +123,7 @@
       </div>
       <div class="s2m-nav__actions">
         <button id="btn-open-login" class="s2m-btn s2m-btn--ghost s2m-btn--sm" type="button">Anmelden</button>
-        <a href="#demo" class="s2m-btn s2m-btn--primary s2m-btn--sm">3 Auszüge gratis testen</a>
+        <a href="#demo" class="s2m-btn s2m-btn--primary s2m-btn--sm">Gratis testen</a>
       </div>
     </nav>
   </header>
@@ -143,7 +143,7 @@
           <ul class="s2m-trust">
             <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="1.5"/><path d="M4 9h16M4 14.5h16M10 3.5v17"/></svg>DATEV &amp; BMD NTCS / RZL</li>
             <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="1.5"/><path d="M8 10.5V7.5a4 4 0 018 0v3"/></svg>In-Memory, keine Speicherung</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="4" y="4" width="16" height="7" rx="1.5"/><rect x="4" y="13" width="16" height="7" rx="1.5"/><path d="M8 7.5h.01M8 16.5h.01" stroke-linecap="round" stroke-width="2"/></svg>Server in Frankfurt am Main</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="4" y="4" width="16" height="7" rx="1.5"/><rect x="4" y="13" width="16" height="7" rx="1.5"/><path d="M8 7.5h.01M8 16.5h.01" stroke-linecap="round" stroke-width="2"/></svg>Server in Nürnberg</li>
           </ul>
         </div>
 
@@ -171,7 +171,7 @@
           <div class="s2m-card__head">
             <div>
               <div class="s2m-eyebrow">Beispiel ansehen</div>
-              <h2 class="s2m-card__title">Testen Sie einen Auszug. Drei Versuche sind kostenlos.</h2>
+              <h2 class="s2m-card__title">Drei Auszüge nach Anmeldung kostenlos konvertieren.</h2>
             </div>
             <button id="btn-load-sample" class="s2m-btn s2m-btn--secondary s2m-btn--sm" type="button">
               <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 1.8h6l3 3v9.4h-9z"/><path d="M9.5 1.8v3h3M5.5 8.5h5M5.5 11h5"/></svg>
@@ -180,25 +180,31 @@
           </div>
 
           <div class="s2m-card__body">
+            <div class="s2m-account" id="account-status" role="status" aria-live="polite">
+              <span id="account-plan">Eigene Auszüge erfordern eine Anmeldung. Das Beispiel funktioniert ohne Konto.</span>
+              <button type="button" class="s2m-btn s2m-btn--secondary s2m-btn--sm" id="account-action">Anmelden</button>
+              <button type="button" class="s2m-btn s2m-btn--ghost s2m-btn--sm hidden" id="account-logout">Abmelden</button>
+            </div>
             <div class="s2m-format-bar" aria-label="Zielformat auswählen">
               <div class="s2m-format-bar__label">Zielformat für Ihre Buchhaltung</div>
               <div class="s2m-format-pills">
                 <label class="s2m-format-pill">
                   <input type="radio" name="landing-export-format" value="bmd_bankauszug">
-                  <span>BMD — Bankauszug CSV, 22 Spalten</span>
+                  <span>BMD Bankauszug · 22 Spalten</span>
                 </label>
                 <label class="s2m-format-pill">
                   <input type="radio" name="landing-export-format" value="datev" checked>
-                  <span>DATEV — EXTF Buchungsstapel</span>
+                  <span>DATEV · EXTF</span>
                 </label>
                 <label class="s2m-format-pill">
                   <input type="radio" name="landing-export-format" value="bmd_ntcs">
-                  <span>BMD NTCS — bisheriges 8-Spalten-Profil</span>
+                  <span>BMD NTCS · 8 Spalten</span>
                 </label>
               </div>
+              <small class="s2m-format-help">Für die BMD-Bankauszugsverbuchung mit „Transaction Booking Date“ wählen Sie 22 Spalten. Sie können das Format auch nach der Vorschau kostenlos wechseln.</small>
               <label class="s2m-valuta-opt" for="landing-valuta-as-booking">
                 <input type="checkbox" id="landing-valuta-as-booking">
-                <span>Valutadatum als Buchungsdatum verwenden (z. B. Erste Digitales Banking PDFs ohne Buchungstag)</span>
+                <span>Bei Erste-Auszügen ohne Buchungstag das Valutadatum als Buchungsdatum übernehmen</span>
               </label>
             </div>
 
@@ -209,12 +215,21 @@
               <input type="file" id="landing-file-input" class="hidden-input" accept=".pdf,.csv" multiple>
             </div>
 
+            <p class="s2m-format-help">Nur Konto- und Karten­auszüge, keine Rechnungen. Die Verarbeitung erfolgt auf unserem Server. Ergebnisse bleiben bis zu 10 Minuten im Arbeitsspeicher.</p>
+            <div class="s2m-result-tools hidden" id="pending-upload">
+              <button type="button" class="s2m-btn s2m-btn--primary s2m-btn--sm" id="resume-upload">Auszug konvertieren</button>
+              <button type="button" class="s2m-btn s2m-btn--secondary s2m-btn--sm" id="cancel-upload">Auswahl verwerfen</button>
+            </div>
             <div id="demo-status" class="s2m-status hidden" role="status" aria-live="polite">
               <span class="s2m-spinner" aria-hidden="true"></span>
               <span id="demo-status-text">Analysiere Auszug im Arbeitsspeicher …</span>
             </div>
 
             <div id="demo-result" class="s2m-result-wrap hidden">
+              <div class="s2m-result-tools">
+                <button type="button" class="s2m-btn s2m-btn--secondary s2m-btn--sm hidden" id="retry-valuta">Valutadatum übernehmen und erneut prüfen</button>
+                <button type="button" class="s2m-btn s2m-btn--secondary s2m-btn--sm" id="clear-result">Auszug schließen</button>
+              </div>
               <div id="demo-warnings" class="s2m-alert s2m-alert--warning hidden" role="alert"></div>
               <div class="s2m-result">
                 <div class="s2m-result__stats">
@@ -224,8 +239,8 @@
                 </div>
                 <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
                   <select id="demo-result-format-select" aria-label="Exportformat wechseln" style="height:36px;padding:0 10px;border-radius:var(--radius-sm);border:1px solid var(--border-control);background:var(--paper-raised);font:600 13px/20px var(--font-sans);">
-                    <option value="bmd_bankauszug">BMD — Bankauszug CSV (22 Sp.)</option>
-                    <option value="datev" selected>DATEV — EXTF Buchungsstapel</option>
+                    <option value="bmd_bankauszug">BMD Bankauszug · 22 Spalten</option>
+                    <option value="datev" selected>DATEV · EXTF</option>
                     <option value="bmd_ntcs">BMD NTCS — 8-Spalten-Profil</option>
                   </select>
                   <button id="btn-download-demo-csv" class="s2m-btn s2m-btn--primary s2m-btn--sm" type="button">
@@ -253,7 +268,7 @@
         <div class="s2m-stores" style="margin-top:24px;align-items:center">
           <span class="s2m-muted" style="font-size:14px;margin-right:4px">Auch als Browser-Erweiterung:</span>
           <a class="s2m-store" href="https://chromewebstore.google.com/detail/nfnmkejcoefalpgpebiebakopdgkiapo" target="_blank" rel="noopener" title="Statement2Muster im Chrome Web Store (auch für Microsoft Edge)"><img src="icons/browser-chrome.svg" alt="" width="24" height="24"><span><small>Kostenlos im</small><b>Chrome Web Store &amp; Edge</b></span></a>
-          <a class="s2m-store" href="https://addons.mozilla.org/ru/firefox/addon/statement2master-dach/" target="_blank" rel="noopener" title="Statement2Muster für Mozilla Firefox"><img src="icons/browser-firefox.svg" alt="" width="24" height="24"><span><small>Kostenlos für</small><b>Firefox Add-ons</b></span></a>
+          <a class="s2m-store" href="https://addons.mozilla.org/de/firefox/addon/statement2master-dach/" target="_blank" rel="noopener" title="Statement2Muster für Mozilla Firefox"><img src="icons/browser-firefox.svg" alt="" width="24" height="24"><span><small>Kostenlos für</small><b>Firefox Add-ons</b></span></a>
         </div>
       </div>
     </section>
@@ -388,7 +403,7 @@
               <p>Öffnen Sie Statement2Muster im Browser oder in der Seitenleiste von Chrome, Edge und Firefox.</p>
               <div class="s2m-feature__links">
                 <a href="https://chromewebstore.google.com/detail/nfnmkejcoefalpgpebiebakopdgkiapo" target="_blank" rel="noopener">Chrome &amp; Edge</a>
-                <a href="https://addons.mozilla.org/ru/firefox/addon/statement2master-dach/" target="_blank" rel="noopener">Firefox Add-on</a>
+                <a href="https://addons.mozilla.org/de/firefox/addon/statement2master-dach/" target="_blank" rel="noopener">Firefox Add-on</a>
               </div>
             </div>
           </article>
@@ -456,7 +471,7 @@
           <div class="s2m-info">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="4" y="4" width="16" height="7" rx="1.5"/><rect x="4" y="13" width="16" height="7" rx="1.5"/><path d="M8 7.5h.01M8 16.5h.01" stroke-linecap="round" stroke-width="2"/></svg>
             <h3>Serverstandort Deutschland (Hetzner)</h3>
-            <p>Die Verarbeitung läuft auf Servern von Hetzner in Frankfurt am Main. Weitere Angaben stehen in der <a href="/datenschutz">Datenschutzerklärung</a>.</p>
+            <p>Die Verarbeitung läuft auf Servern von Hetzner in Nürnberg. Weitere Angaben stehen in der <a href="/datenschutz">Datenschutzerklärung</a>.</p>
           </div>
           <div class="s2m-info">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/></svg>
@@ -475,13 +490,19 @@
           <h2 class="s2m-h2">Wählen Sie den passenden Tarif</h2>
         </div>
 
+        <p id="billing-notice" class="s2m-alert s2m-alert--warning" role="note">
+          <strong>Hinweis vor dem Kauf</strong> · Die automatische Freischaltung ist derzeit gestört.
+          Ihr Tarif wird möglicherweise erst nach manueller Prüfung aktiviert. Verwenden Sie bei Stripe
+          dieselbe E-Mail-Adresse wie beim Login. Bei fehlender Freischaltung schreiben Sie bitte an
+          <a href="mailto:support@statement2muster.com">support@statement2muster.com</a>. Bitte zahlen Sie nicht erneut. Senden Sie uns keine Kontoauszüge, Zahlungsdaten oder Anmeldecodes.
+        </p>
         <div class="s2m-prices">
           <div class="s2m-price">
             <div class="s2m-price__name"><b>Free Trial</b><span>Zum unverbindlichen Testen</span></div>
             <div class="s2m-price__amount"><b>0 €</b><span>für immer</span></div>
             <ul>
               <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg><span>3 kostenlose Konvertierungen</span></li>
-              <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg><span>Bis zu 25 Buchungen pro Datei</span></li>
+              <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg><span>PDF- und CSV-Auszüge</span></li>
               <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg><span>Amex, Wise &amp; Bank-CSVs</span></li>
               <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg><span>Standard-Export DATEV &amp; BMD</span></li>
               <li class="is-off"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/></svg><span>Kein Multi-Upload</span></li>
@@ -499,7 +520,8 @@
               <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg><span>DATEV- &amp; BMD-Export</span></li>
               <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg><span>E-Mail-Support</span></li>
             </ul>
-            <a id="btn-link-starter" href="https://buy.stripe.com/cNi6oH9vDcnL2v0dWTebu03" target="_blank" rel="noopener noreferrer" class="s2m-btn s2m-btn--secondary">Starter wählen</a>
+            <small class="s2m-activation">Freischaltung verzögert · manuelle Prüfung möglich</small>
+            <a aria-describedby="billing-notice" id="btn-link-starter" href="https://buy.stripe.com/cNi6oH9vDcnL2v0dWTebu03" target="_blank" rel="noopener noreferrer" class="s2m-btn s2m-btn--secondary">Starter wählen</a>
           </div>
 
           <div class="s2m-price s2m-price--featured">
@@ -508,14 +530,15 @@
             <div class="s2m-price__amount"><b><span id="price-pro">29</span> €</b><span id="period-pro">/ Monat</span></div>
             <ul>
               <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg><span>Unbegrenzte Konvertierungen</span></li>
-              <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg><span>Multi-Upload (12 Monate auf einmal)</span></li>
+              <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg><span>Bis zu 12 Dateien pro Upload</span></li>
               <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg><span>Anti-Mix Guard (Mandantenschutz)</span></li>
               <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg><span>Hinweise auf mögliche Dubletten</span></li>
-              <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg><span>Gegenkonten-Vorlagen für DATEV &amp; BMD</span></li>
-              <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg><span>Unbegrenzter lokaler Verlauf</span></li>
+              <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg><span>Kontrolle von Datum und Beträgen</span></li>
+              <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg><span>Lokaler Verlauf für bis zu 15 Exporte</span></li>
               <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg><span>Prioritärer Support</span></li>
             </ul>
-            <a id="btn-link-pro" href="https://buy.stripe.com/14AfZh6jr2NbedI6urebu04" target="_blank" rel="noopener noreferrer" class="s2m-btn s2m-btn--primary">Business PRO buchen</a>
+            <small class="s2m-activation">Freischaltung verzögert · manuelle Prüfung möglich</small>
+            <a aria-describedby="billing-notice" id="btn-link-pro" href="https://buy.stripe.com/14AfZh6jr2NbedI6urebu04" target="_blank" rel="noopener noreferrer" class="s2m-btn s2m-btn--primary">Business PRO buchen</a>
           </div>
 
           <div class="s2m-price">
@@ -528,7 +551,8 @@
               <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg><span>DATEV- &amp; BMD-Export</span></li>
               <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg><span>Keine wiederkehrenden Gebühren</span></li>
             </ul>
-            <a id="btn-link-lifetime" href="https://buy.stripe.com/14A00j6jrfzX2v0bOLebu05" target="_blank" rel="noopener noreferrer" class="s2m-btn s2m-btn--secondary">Lifetime sichern</a>
+            <small class="s2m-activation">Freischaltung verzögert · manuelle Prüfung möglich</small>
+            <a aria-describedby="billing-notice" id="btn-link-lifetime" href="https://buy.stripe.com/14A00j6jrfzX2v0bOLebu05" target="_blank" rel="noopener noreferrer" class="s2m-btn s2m-btn--secondary">Lifetime sichern</a>
           </div>
         </div>
 
@@ -549,7 +573,7 @@
         <div class="s2m-faq">
           <div class="faq-item">
             <button class="faq-question" type="button"><span>Wie sicher sind meine Bank- und Kreditkartendaten?</span><span class="faq-arrow" aria-hidden="true"></span></button>
-            <div class="faq-answer"><p>Auszugsdateien werden während der Verarbeitung im Arbeitsspeicher unseres Servers in Frankfurt gehalten. Sie werden nicht dauerhaft als Datei oder in einer Datenbank gespeichert.</p></div>
+            <div class="faq-answer"><p>Auszugsdateien werden während der Verarbeitung im Arbeitsspeicher unseres Servers in Nürnberg gehalten. Sie werden nicht dauerhaft als Datei oder in einer Datenbank gespeichert.</p></div>
           </div>
           <div class="faq-item">
             <button class="faq-question" type="button"><span>Wie bereitet Statement2Muster den Import in DATEV und BMD vor?</span><span class="faq-arrow" aria-hidden="true"></span></button>
@@ -593,17 +617,10 @@
           </div>
           <button type="submit" id="auth-submit" class="btn-submit-auth">Code per E-Mail senden</button>
         </form>
+        <button type="button" class="s2m-btn s2m-btn--secondary s2m-btn--sm hidden" id="auth-edit-email">Andere E-Mail verwenden</button>
         <p id="auth-status" role="status" aria-live="polite" class="auth-footnote"></p>
         <p class="auth-footnote">Mit der Anmeldung akzeptieren Sie unsere <a href="/agb">AGB</a> und die <a href="/datenschutz">Datenschutzerklärung</a>.</p>
       </div>
-    </div>
-  </div>
-
-  <!-- Legal modal -->
-  <div id="legal-modal" class="modal-backdrop hidden">
-    <div class="modal-card legal-card">
-      <button id="btn-close-legal" class="btn-close-modal" type="button" aria-label="Schließen">✕</button>
-      <div id="legal-content" class="legal-content-body"></div>
     </div>
   </div>
 
@@ -632,7 +649,7 @@
         <h4>Produkt</h4>
         <a href="#demo">Auszug testen</a>
         <a href="https://chromewebstore.google.com/detail/nfnmkejcoefalpgpebiebakopdgkiapo" target="_blank" rel="noopener">Chrome &amp; Edge Extension</a>
-        <a href="https://addons.mozilla.org/ru/firefox/addon/statement2master-dach/" target="_blank" rel="noopener">Firefox Add-on</a>
+        <a href="https://addons.mozilla.org/de/firefox/addon/statement2master-dach/" target="_blank" rel="noopener">Firefox Add-on</a>
         <a href="#features">Funktionen</a>
         <a href="#calculator">Ersparnis-Rechner</a>
         <a href="#pricing">Preise</a>

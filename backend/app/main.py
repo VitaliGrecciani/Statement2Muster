@@ -16,7 +16,6 @@ import multiprocessing
 
 
 
-import pandas as pd
 from fastapi import FastAPI, UploadFile, File, HTTPException, Request, Depends, Header, Query, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
@@ -26,7 +25,7 @@ from starlette.middleware.sessions import SessionMiddleware
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
-from app.core.middleware import EarlyAuthAndBudgetMiddleware
+from app.core.middleware import EarlyAuthAndBudgetMiddleware, PrivateResponseMiddleware
 from app.core.security import get_current_tenant
 from app.db.session import init_db, get_db
 from app.services.quota_service import check_and_reserve_quota, commit_quota, release_quota
@@ -139,6 +138,8 @@ app.add_middleware(
     ]
 )
 
+app.add_middleware(PrivateResponseMiddleware)
+
 # 3. Mount Routers
 app.include_router(auth.router)
 app.include_router(social_auth.router)
@@ -245,11 +246,20 @@ async def convert_statements(
     )
 
     # Read all files into memory and compute deterministic request_hash for idempotency (A02, A18)
+    if len(files) > settings.MAX_FILES_PER_BATCH:
+        raise HTTPException(413, f"Maximal {settings.MAX_FILES_PER_BATCH} Dateien pro Stapel.")
     file_data = []
+    total_bytes = 0
     base_hasher = hashlib.sha256()
     for file in files:
         filename = file.filename or "statement.pdf"
         content = await file.read()
+        await file.close()
+        total_bytes += len(content)
+        if not content:
+            raise HTTPException(422, "Leere Datei im Stapel. Bitte prüfen Sie die Auswahl.")
+        if total_bytes > settings.MAX_BATCH_SIZE_BYTES:
+            raise HTTPException(413, "Die Gesamtgröße der Dateien überschreitet das Stapellimit.")
         if len(content) > settings.MAX_FILE_SIZE_BYTES:
             raise HTTPException(
                 status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
@@ -392,7 +402,7 @@ async def convert_statements(
                 await release_quota(db, reservation)
                 raise
             except Exception as e:
-                logger.error(f"Error parsing file in memory", exc_info=True)
+                logger.error("Error parsing file in memory (%s)", type(e).__name__)
                 unparsed_files.append({"file": filename, "error": "Internal parser error"})
 
         if not all_transactions:

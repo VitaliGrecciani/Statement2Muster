@@ -41,6 +41,23 @@ const demoResultFormatSelect = document.getElementById('demo-result-format-selec
 const landingValutaCheckbox = document.getElementById('landing-valuta-as-booking');
 const landingPopover = document.getElementById('landing-popover');
 
+const retryValuta = document.getElementById('retry-valuta');
+let blockedValutaFiles = null;
+const pendingUpload = document.getElementById('pending-upload');
+const resumeUpload = document.getElementById('resume-upload');
+let pendingBatch = null;
+const uploadKeys = new WeakMap();
+
+function offerPendingUpload(files, retry = false) {
+  pendingBatch = files;
+  pendingUpload?.classList.remove('hidden');
+  if (resumeUpload) resumeUpload.textContent = retry ? 'Erneut versuchen' : 'Auswahl konvertieren';
+}
+
+resumeUpload?.addEventListener('click', () => {
+  if (pendingBatch) processUploadedFiles(pendingBatch);
+});
+document.getElementById('cancel-upload')?.addEventListener('click', clearLandingStatement);
 let currentDemoBytes = null;
 let currentDemoFilename = 'EXTF_Buchungsstapel.csv';
 let currentDemoMime = 'text/csv;charset=windows-1252;';
@@ -54,6 +71,10 @@ let activeLandingConvertCtrl = null;
 let activeLandingExportCtrl = null;
 
 function invalidateLandingOperations(reason = 'reset') {
+  pendingBatch = null;
+  pendingUpload?.classList.add('hidden');
+  blockedValutaFiles = null;
+  retryValuta?.classList.add('hidden');
   activeLandingOpGen++;
   activeLandingExportGen++;
   landingExportSeq++;
@@ -374,6 +395,10 @@ async function fetchLandingExportBytes(fmt, expectedOpGen = null) {
       const errJson = await resp.json().catch(() => ({}));
       if (opGen !== activeLandingOpGen || expGen !== activeLandingExportGen) return false;
       const detail = errJson.detail || `Exportfehler (${resp.status})`;
+      if (resp.status === 401) {
+        expireWebSession(token);
+        return false;
+      }
       if (resp.status === 410) {
         currentOperationId = null;
       }
@@ -444,6 +469,7 @@ if (landingDropzone) {
 
   landingFileInput.addEventListener('change', (e) => {
     const files = Array.from(e.target.files);
+    e.target.value = '';
     if (files && files.length > 0) {
       processUploadedFiles(files);
     }
@@ -454,6 +480,7 @@ if (landingDropzone) {
 document.querySelectorAll('input[name="landing-export-format"]').forEach(radio => {
   radio.addEventListener('change', (e) => {
     const fmt = e.target.value;
+    try { localStorage.setItem('preferredExportFormat', fmt); } catch (_) {}
     syncLandingFormatUI(fmt);
     if (isSampleMode || currentOperationId) {
       fetchLandingExportBytes(fmt);
@@ -464,6 +491,7 @@ document.querySelectorAll('input[name="landing-export-format"]').forEach(radio =
 if (demoResultFormatSelect) {
   demoResultFormatSelect.addEventListener('change', (e) => {
     const fmt = e.target.value;
+    try { localStorage.setItem('preferredExportFormat', fmt); } catch (_) {}
     syncLandingFormatUI(fmt);
     if (isSampleMode || currentOperationId) {
       fetchLandingExportBytes(fmt);
@@ -471,28 +499,57 @@ if (demoResultFormatSelect) {
   });
 }
 
-if (landingValutaCheckbox) {
-  landingValutaCheckbox.addEventListener('change', () => {
-    const hadOp = Boolean(currentOperationId || currentCanonicalData);
-    invalidateLandingOperations('valuta_changed');
-    if (hadOp && !isSampleMode) {
-      showDemoWarnings(['Datumsoption geändert — bitte Datei erneut hochladen, um das Ergebnis neu zu berechnen.'], false);
-    }
-  });
+try {
+  const preferred = localStorage.getItem('preferredExportFormat');
+  if (['datev', 'bmd_bankauszug', 'bmd_ntcs'].includes(preferred)) syncLandingFormatUI(preferred);
+} catch (_) {}
+
+function clearLandingStatement() {
+  invalidateLandingOperations('close');
+  currentCanonicalData = null;
+  isSampleMode = false;
+  demoResult?.classList.add('hidden');
+  if (demoTableBody) demoTableBody.textContent = '';
+  if (landingPopover) {
+    landingPopover.textContent = '';
+    landingPopover.classList.add('hidden');
+  }
+  if (landingValutaCheckbox) landingValutaCheckbox.checked = false;
+  showDemoWarnings([]);
+  hideDemoStatus();
 }
+
+document.getElementById('clear-result')?.addEventListener('click', clearLandingStatement);
+landingValutaCheckbox?.addEventListener('change', () => {
+  if (isSampleMode) return;
+  if (blockedValutaFiles) {
+    retryValuta.textContent = landingValutaCheckbox.checked
+      ? 'Auszug erneut prüfen' : 'Valutadatum übernehmen und erneut prüfen';
+    return;
+  }
+  if (activeLandingConvertCtrl || currentOperationId || currentCanonicalData) {
+    invalidateLandingOperations('valuta_changed');
+    hideDemoStatus();
+    if (currentCanonicalData) showDemoWarnings(['Datumsoption geändert. Bitte Auszug erneut auswählen.'], false);
+    else showDemoStatus('Datumsoption geändert. Bitte Auszug erneut auswählen.');
+  }
+});
+retryValuta?.addEventListener('click', () => {
+  if (!blockedValutaFiles) return;
+  landingValutaCheckbox.checked = true;
+  processUploadedFiles(blockedValutaFiles);
+});
 
 if (btnLoadSample) {
   btnLoadSample.addEventListener('click', () => {
     invalidateLandingOperations('sample_clicked');
     const opGen = activeLandingOpGen;
-    const fmt = getSelectedLandingFormat();
-    showDemoStatus('Lade Musterdaten...');
+    showDemoStatus('Lade Musterdaten …', true);
     isSampleMode = true;
     currentCanonicalData = null;
     setTimeout(() => {
       if (opGen !== activeLandingOpGen) return;
-      syncLandingFormatUI(fmt);
-      const out = buildSampleExport(fmt);
+      const out = buildSampleExport(getSelectedLandingFormat());
       updateLandingReconBadge('BALANCED');
       if (out.replacedCount > 0) {
         showDemoWarnings([`${out.replacedCount} Sonderzeichen außerhalb Windows-1252 wurden durch '?' ersetzt.`], false);
@@ -529,7 +586,15 @@ async function processUploadedFiles(files) {
   currentCanonicalData = null;
   isSampleMode = false;
   if (demoResult) demoResult.classList.add('hidden');
-  showDemoStatus(`Analysiere ${files.length} Datei(en) in-memory...`);
+  if (!files.length || files.length > 12 || files.some(f => !/\.(pdf|csv)$/i.test(f.name) || !f.size || f.size > 10485760)) {
+    showDemoStatus('Bitte wählen Sie bis zu 12 nicht leere PDF- oder CSV-Dateien mit jeweils höchstens 10 MB aus.');
+    return;
+  }
+  if (files.reduce((sum, f) => sum + f.size, 0) > 52428800) {
+    showDemoStatus('Maximal 50 MB pro Stapel. Bitte teilen Sie Ihre Auswahl auf.');
+    return;
+  }
+  showDemoStatus(`Analysiere ${files.length} Datei(en) im Arbeitsspeicher …`, true);
 
   const formData = new FormData();
   for (const f of files) {
@@ -537,6 +602,12 @@ async function processUploadedFiles(files) {
   }
   const selectedFormat = getSelectedLandingFormat();
   const useValuta = Boolean(landingValutaCheckbox && landingValutaCheckbox.checked);
+  let upload = uploadKeys.get(files);
+  if (!upload || upload.valuta !== useValuta) {
+    upload = { key: crypto.randomUUID(), valuta: useValuta, format: selectedFormat };
+    uploadKeys.set(files, upload);
+  }
+  let canRetry = true;
 
   const timeoutMs = window.__LANDING_TIMEOUT_MS || 30000;
   const controller = new AbortController();
@@ -548,21 +619,23 @@ async function processUploadedFiles(files) {
   try {
     const token = sessionStorage.getItem('s2m_access_token');
     if (!token) {
+      offerPendingUpload(files);
       showAuthModal();
-      showDemoStatus('Bitte melden Sie sich an, bevor Sie einen Auszug hochladen.');
+      showDemoStatus('Bitte anmelden. Ihre Auswahl bleibt in diesem Tab und wird erst nach Bestätigung gesendet.');
       return;
     }
     const response = await fetch(
-      `${apiBaseUrl}/api/v1/convert?format=json&target_format=${encodeURIComponent(selectedFormat)}&use_valuta_as_booking_date=${useValuta ? 'true' : 'false'}`,
+      `${apiBaseUrl}/api/v1/convert?format=json&target_format=${encodeURIComponent(upload.format)}&use_valuta_as_booking_date=${useValuta ? 'true' : 'false'}`,
       {
         method: 'POST',
-        headers: { Authorization: `Bearer ${token}` },
+        headers: { Authorization: `Bearer ${token}`, 'X-Idempotency-Key': upload.key },
         body: formData,
         signal: controller.signal
       }
     );
     if (opGen !== activeLandingOpGen) return;
 
+    canRetry = response.status >= 500 || response.status === 409;
     if (response.status === 422) {
       const errJson = await response.json().catch(() => ({}));
       if (opGen !== activeLandingOpGen) return;
@@ -575,7 +648,13 @@ async function processUploadedFiles(files) {
         renderDemoTable(blockedRows);
         if (btnDownloadDemoCsv) btnDownloadDemoCsv.disabled = true;
         const blocks = errJson.export_blocks && errJson.export_blocks.length ? errJson.export_blocks : [errJson.detail || 'Export blockiert'];
-        showDemoWarnings([...(errJson.result.warnings || []), ...blocks], true);
+        const missingDate = errJson.result.transactions?.some(tx => !tx.booking_date && tx.value_date);
+        if (!useValuta && missingDate && blocks.length === 1 && /Valuta/i.test(blocks[0])) {
+          blockedValutaFiles = files;
+          retryValuta.textContent = 'Valutadatum übernehmen und erneut prüfen';
+          retryValuta.classList.remove('hidden');
+        }
+        showDemoWarnings([...(errJson.result.warnings || []), ...blocks, 'Für diese Vorschau wurde kein Auszug abgezogen.'], true);
         hideDemoStatus();
         return;
       }
@@ -584,10 +663,8 @@ async function processUploadedFiles(files) {
 
     if (!response.ok) {
       if (response.status === 401) {
-        sessionStorage.removeItem('s2m_access_token');
-        if (btnOpenLogin) btnOpenLogin.textContent = 'Anmelden';
-        showAuthModal();
-        throw new Error('Ihre Sitzung ist abgelaufen. Bitte melden Sie sich erneut an.');
+        expireWebSession(token);
+        return;
       }
       const errJson = await response.json().catch(() => ({}));
       throw new Error(errJson.detail || `Fehler beim Konvertieren: ${response.statusText}`);
@@ -605,7 +682,8 @@ async function processUploadedFiles(files) {
     hideDemoStatus();
 
     if (currentOperationId && !(data.export_blocks && data.export_blocks.length)) {
-      await fetchLandingExportBytes(selectedFormat, opGen);
+      refreshWebPlan();
+      await fetchLandingExportBytes(getSelectedLandingFormat(), opGen);
     } else if (data.export_blocks && data.export_blocks.length) {
       if (btnDownloadDemoCsv) btnDownloadDemoCsv.disabled = true;
       showDemoWarnings([...(data.warnings || []), ...data.export_blocks], true);
@@ -614,24 +692,22 @@ async function processUploadedFiles(files) {
     }
   } catch (err) {
     if (opGen !== activeLandingOpGen) return;
-    console.error('Konvertierungsfehler:', err);
     currentDemoBytes = null;
     if (demoResult) demoResult.classList.add('hidden');
     const msg = (controller.signal.aborted && controller.signal.reason === 'timeout')
       ? `Zeitüberschreitung: Server hat nicht innerhalb von ${timeoutMs / 1000}s geantwortet.`
       : (err.message || 'Die Datei konnte nicht verarbeitet werden. Bitte prüfen Sie das Format.');
-    showDemoStatus(msg);
-    setTimeout(() => {
-      if (opGen === activeLandingOpGen) hideDemoStatus();
-    }, 5000);
+    if (canRetry) offerPendingUpload(files, true);
+    showDemoStatus(err instanceof TypeError ? 'Verbindung unterbrochen. Bitte mit derselben Auswahl erneut versuchen.' : msg);
   } finally {
     clearTimeout(timeoutId);
     if (activeLandingConvertCtrl === controller) activeLandingConvertCtrl = null;
   }
 }
 
-function showDemoStatus(msg) {
+function showDemoStatus(msg, busy = false) {
   if (demoStatus) {
+    demoStatus.querySelector('.s2m-spinner')?.classList.toggle('hidden', !busy);
     demoStatus.classList.remove('hidden');
     demoStatusText.textContent = msg;
   }
@@ -653,7 +729,7 @@ function renderDemoTable(items) {
     const amountClass = isCredit ? 'td-amount-demo is-credit' : 'td-amount-demo';
     // amountStr may already carry a sign ("+2450,00" / "-74,10"): print exactly one
     const unsigned = String(item.amountStr).replace(/^[+-−]/, '');
-    const displayAmount = `${isCredit ? '+' : '−'}${unsigned} €`;
+    const displayAmount = `${isCredit ? '+' : '−'}${unsigned} ${item.currency && item.currency !== 'EUR' ? item.currency : '€'}`;
 
     const tr = document.createElement('tr');
     tr.innerHTML = `
@@ -699,7 +775,10 @@ function renderDemoTable(items) {
   if (demoSum) {
     const sum = sumCents / 100;
     const sign = sum > 0 ? '+' : sum < 0 ? '−' : '';
-    demoSum.textContent = sign + Math.abs(sum).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+    const currencies = new Set(items.map(item => item.currency || 'EUR'));
+    const unit = currencies.size === 1 && !currencies.has('EUR') ? items[0].currency : '€';
+    demoSum.textContent = currencies.size > 1 ? 'Mehrere Währungen'
+      : sign + Math.abs(sum).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + unit;
   }
   if (demoResult) demoResult.classList.remove('hidden');
 }
@@ -837,6 +916,79 @@ let authStage = 'email';
 let oauthPopup = null;
 let pendingSocialToken = null;
 
+const accountPlan = document.getElementById('account-plan');
+const accountAction = document.getElementById('account-action');
+const accountLogout = document.getElementById('account-logout');
+accountLogout?.addEventListener('click', signOut);
+const editEmail = document.getElementById('auth-edit-email');
+let planRequest = 0;
+
+function planSummary(data) {
+  const names = { trial: 'Kostenloser Test', kanzlei_trial: 'Kanzleitest', starter: 'Starter', pro: 'Business PRO', lifetime: 'Lifetime' };
+  const parts = [names[data.plan] || 'Konto'];
+  if (Number.isInteger(data.remaining_units) && Number.isInteger(data.quota_limit)) {
+    parts.push(`${data.remaining_units} von ${data.quota_limit} Auszügen übrig`);
+  } else if (data.remaining_units === 'unlimited') {
+    parts.push('Unbegrenzt');
+  }
+  if (data.is_provisional) parts.push('Freischaltung vorläufig');
+  const end = data.valid_until || data.paid_through;
+  if (end) parts.push('bis ' + new Date(end).toLocaleDateString('de-DE'));
+  return parts.join(' · ');
+}
+
+function expireWebSession(token) {
+  if (sessionStorage.getItem('s2m_access_token') !== token) return;
+  sessionStorage.removeItem('s2m_access_token');
+  clearLandingStatement();
+  if (btnOpenLogin) btnOpenLogin.textContent = 'Anmelden';
+  refreshWebPlan();
+  showDemoStatus('Ihre Sitzung ist abgelaufen. Bitte melden Sie sich erneut an.');
+}
+
+async function refreshWebPlan() {
+  if (!accountPlan) return;
+  const request = ++planRequest;
+  const token = sessionStorage.getItem('s2m_access_token');
+  accountLogout?.classList.toggle('hidden', !token);
+  accountAction.textContent = token ? 'Aktualisieren' : 'Anmelden';
+  if (!token) {
+    accountPlan.textContent = 'Eigene Auszüge erfordern eine Anmeldung. Das Beispiel funktioniert ohne Konto.';
+    return;
+  }
+  accountPlan.textContent = 'Tarif wird geprüft …';
+  try {
+    const response = await fetch(`${apiBaseUrl}/api/v1/me/entitlements`, {
+      headers: { Authorization: `Bearer ${token}` }, cache: 'no-store', signal: AbortSignal.timeout(10000)
+    });
+    if (request !== planRequest) return;
+    if (response.status === 401) return expireWebSession(token);
+    if (!response.ok) throw new Error();
+    const data = await response.json();
+    if (request === planRequest && sessionStorage.getItem('s2m_access_token') === token) {
+      accountPlan.textContent = planSummary(data);
+    }
+  } catch (_) {
+    if (request === planRequest) accountPlan.textContent = 'Tarif derzeit nicht abrufbar. Bitte erneut prüfen.';
+  }
+}
+
+accountAction?.addEventListener('click', () => {
+  if (sessionStorage.getItem('s2m_access_token')) refreshWebPlan();
+  else showAuthModal();
+});
+editEmail?.addEventListener('click', () => {
+  authStage = 'email';
+  authEmail.readOnly = Boolean(pendingSocialToken);
+  authCode.value = '';
+  authCode.required = false;
+  authCodeGroup.classList.add('hidden');
+  authSubmit.textContent = 'Code per E-Mail senden';
+  editEmail.classList.add('hidden');
+  setAuthStatus('');
+  authEmail.focus();
+});
+
 function setAuthStatus(message, error = false) {
   if (!authStatus) return;
   authStatus.textContent = message;
@@ -861,17 +1013,27 @@ async function setSignedIn(token) {
     authEmail.readOnly = false;
   }
   sessionStorage.setItem('s2m_access_token', token);
-  invalidateLandingOperations('login');
+  const waiting = pendingBatch;
+  const valuta = landingValutaCheckbox?.checked;
+  clearLandingStatement();
+  if (waiting) {
+    if (landingValutaCheckbox) landingValutaCheckbox.checked = Boolean(valuta);
+    offerPendingUpload(waiting);
+    showDemoStatus(`Angemeldet. ${waiting.length} Datei(en) ausgewählt. Bitte bestätigen Sie die Übertragung.${waiting.length === 1 ? ' ' + waiting[0].name : ''}`);
+  }
+  refreshWebPlan();
   if (btnOpenLogin) btnOpenLogin.textContent = 'Abmelden';
   if (authModal) authModal.classList.add('hidden');
   setAuthStatus('');
 }
 
 async function signOut() {
-  invalidateLandingOperations('logout');
-  currentCanonicalData = null;
+  clearLandingStatement();
+  if (authEmail) authEmail.value = '';
+  if (authCode) authCode.value = '';
   const token = sessionStorage.getItem('s2m_access_token');
   sessionStorage.removeItem('s2m_access_token');
+  refreshWebPlan();
   if (btnOpenLogin) btnOpenLogin.textContent = 'Anmelden';
   if (token) {
     try {
@@ -885,6 +1047,7 @@ async function signOut() {
 
 if (sessionStorage.getItem('s2m_access_token') && btnOpenLogin) {
   btnOpenLogin.textContent = 'Abmelden';
+  refreshWebPlan();
 }
 
 btnOpenLogin?.addEventListener('click', () => {
@@ -917,6 +1080,8 @@ magicLinkForm?.addEventListener('submit', async event => {
       });
       if (!response.ok) throw new Error(response.status === 429 ? 'Zu viele Versuche. Bitte warten Sie einige Minuten.' : 'Der Code konnte nicht zugestellt werden. Bitte prüfen Sie die Adresse.');
       authStage = 'code';
+      authEmail.readOnly = true;
+      if (!pendingSocialToken) editEmail?.classList.remove('hidden');
       authCodeGroup.classList.remove('hidden');
       authCode.required = true;
       authSubmit.textContent = 'Code bestätigen';
@@ -932,6 +1097,8 @@ magicLinkForm?.addEventListener('submit', async event => {
       const result = await response.json();
       if (!result.access_token) throw new Error('Die Anmeldung konnte nicht abgeschlossen werden.');
       await setSignedIn(result.access_token);
+      authEmail.readOnly = false;
+      editEmail?.classList.add('hidden');
       authCode.value = '';
       authCode.required = false;
       authCodeGroup.classList.add('hidden');
@@ -945,13 +1112,12 @@ magicLinkForm?.addEventListener('submit', async event => {
   }
 });
 
-// Google is always offered; LinkedIn and Facebook only once the server has credentials for them.
-// Until a provider is configured on the server, its button explains that instead of opening a broken popup.
+// Show only login methods advertised by this API deployment.
 const SOCIAL_PROVIDER_NAMES = { google: 'Google', linkedin: 'LinkedIn', facebook: 'Facebook' };
 let configuredSocialProviders = null; // null = not known yet
 
 function startSocialLogin(provider) {
-  if (configuredSocialProviders && !configuredSocialProviders.has(provider)) {
+  if (!configuredSocialProviders?.has(provider)) {
     setAuthStatus(`Die Anmeldung mit ${SOCIAL_PROVIDER_NAMES[provider]} ist in Kürze verfügbar. Bitte nutzen Sie bis dahin den E-Mail-Code.`);
     return;
   }
@@ -964,15 +1130,16 @@ document.getElementById('btn-google-login')?.addEventListener('click', () => sta
 document.getElementById('btn-linkedin-login')?.addEventListener('click', () => startSocialLogin('linkedin'));
 document.getElementById('btn-facebook-login')?.addEventListener('click', () => startSocialLogin('facebook'));
 
-const OPTIONAL_SOCIAL_PROVIDERS = ['linkedin', 'facebook'];
+const OPTIONAL_SOCIAL_PROVIDERS = Object.keys(SOCIAL_PROVIDER_NAMES);
 
 function renderSocialButtons() {
   for (const provider of OPTIONAL_SOCIAL_PROVIDERS) {
     const button = document.getElementById(`btn-${provider}-login`);
     if (button) button.style.display = configuredSocialProviders?.has(provider) ? '' : 'none';
   }
-  document.getElementById('social-auth-stack')?.style.setProperty('display', '');
-  document.getElementById('social-auth-divider')?.style.setProperty('display', '');
+  const display = OPTIONAL_SOCIAL_PROVIDERS.some(p => configuredSocialProviders?.has(p)) ? '' : 'none';
+  document.getElementById('social-auth-stack')?.style.setProperty('display', display);
+  document.getElementById('social-auth-divider')?.style.setProperty('display', display);
 }
 
 async function showConfiguredSocialProviders() {
@@ -983,7 +1150,7 @@ async function showConfiguredSocialProviders() {
     const data = await response.json();
     configuredSocialProviders = new Set(data.providers || []);
     renderSocialButtons();
-  } catch (_) { /* Provider status unknown: buttons stay; the server answers if a provider is missing. */ }
+  } catch (_) { /* Email login remains available. */ }
 }
 showConfiguredSocialProviders();
 
@@ -1008,130 +1175,17 @@ window.addEventListener('message', async event => {
 });
 
 // ==========================================================================
-// 6. Legal Modal (Impressum / Datenschutz / AGB / AVV)
+// The footer and sign-in form link to the published legal pages directly.
 // ==========================================================================
-
-const legalModal = document.getElementById('legal-modal');
-const btnCloseLegal = document.getElementById('btn-close-legal');
-const legalContent = document.getElementById('legal-content');
-
-const LEGAL_TEXTS = {
-  impressum: `
-    <h2>Impressum</h2>
-    <p><strong>Angaben gemäß § 5 E-Commerce-Gesetz (ECG) und § 25 Mediengesetz (MedienG):</strong></p>
-    
-    <h3>Diensteanbieter / Medieninhaber:</h3>
-    <p>
-      <strong>Grecciani Labs</strong><br>
-      Statement2Muster Software Project<br>
-      Roseggergasse 37<br>
-      3400 Klosterneuburg (Kierling)<br>
-      Österreich
-    </p>
-
-    <h3>Elektronische Kontaktaufnahme:</h3>
-    <p>
-      E-Mail: <a href="mailto:support@statement2muster.com" style="color: var(--primary); text-decoration: underline;">support@statement2muster.com</a><br>
-      Kontakt: <a href="mailto:kontakt@statement2muster.com" style="color: var(--primary); text-decoration: underline;">kontakt@statement2muster.com</a><br>
-      Web: <a href="https://statement2muster.com" target="_blank" style="color: var(--primary); text-decoration: underline;">https://statement2muster.com</a><br>
-      <small style="color: var(--text-muted);">(Schnelle elektronische Kontaktaufnahme; Antwortzeit in der Regel &lt; 24h)</small>
-    </p>
-
-    <h3>Projekt- und Unternehmensgegenstand:</h3>
-    <p>Entwicklung, Bereitstellung und Betrieb von browserbasierten Softwarewerkzeugen und B2B-Cloud-Diensten für das Finanz- und Rechnungswesen.</p>
-
-    <h3>Haftungsausschluss:</h3>
-    <p>Die Inhalte dieses Webangebots und der Software wurden mit größter Sorgfalt erstellt. Für die Richtigkeit, Vollständigkeit und Aktualität der bereitgestellten Inhalte und Vorlagen wird keine Gewähr übernommen.</p>
-  `,
-
-  datenschutz: `
-    <h2>Datenschutzerklärung (DSGVO)</h2>
-    <p>Der Schutz Ihrer persönlichen und geschäftlichen Daten ist uns ein besonderes Anliegen. Verantwortlicher für die Datenverarbeitung ist <strong>Vitali Grecciani (Einzelunternehmer, Grecciani Labs)</strong> (Roseggergasse 37, 3400 Klosterneuburg, Österreich, E-Mail: support@statement2muster.com). Wir verarbeiten Daten streng nach DSGVO und TKG 2021.</p>
-    
-    <h3>1. In-Memory-Verarbeitung & Speicherdauer (Zero Durable Storage)</h3>
-    <p>Statement2Muster verarbeitet Auszüge flüchtig im RAM und Linux-<code>tmpfs</code>. Ein temporärer In-Memory-Cache (Standard-TTL: <strong>600 Sekunden / 10 Minuten ab Zwischenspeicherung</strong>) dient der idempotenten Wiederholung desselben Ergebnisses bei Verbindungsabbrüchen. Danach wird der Cache freigegeben. Keine dauerhafte Speicherung auf Festplatten/SSDs des Servers.</p>
-
-    <h3>2. Serverstandort & Hosting (Hetzner)</h3>
-    <p>Auszugsverarbeitung ausschließlich bei der <strong>Hetzner Online GmbH</strong> in einem ISO/IEC-27001-zertifizierten Rechenzentrum in <strong>Frankfurt am Main, Deutschland</strong>. Transportverschlüsselung via TLS 1.3 / TLS 1.2 mit Perfect Forward Secrecy.</p>
-
-    <h3>3. E-Mail-OTP & Kommunikation (Resend, ImprovMX & Google)</h3>
-    <p>Für Login-Einmalcodes nutzen wir <strong>Plus Five Five, Inc. (dba Resend, USA)</strong> (Übermittlung von E-Mail und 10-Min-Code; Resend DPA Stand 27.08.2026, EU-Standardvertragsklauseln nach Art. 46 DSGVO). Support-Anfragen an <code>support@statement2muster.com</code> werden über <strong>ImprovMX Inc. (USA)</strong> (abgesichert über ImprovMX DPA vom 09.09.2026 inkl. EU-SCCs) an das Postfach des Verantwortlichen (gehostet bei <strong>Google Ireland Ltd. / Google LLC</strong>, Data Privacy Framework) weitergeleitet.</p>
-
-    <h3>4. Zahlungsabwicklung (Stripe)</h3>
-    <p>Abrechnungen über <strong>Stripe Payments Europe, Ltd. (Irland)</strong> über PCI-DSS-Level-1-Infrastrukturen (nur kaufmännische Referenz-IDs, keine Auszugsdaten an Stripe).</p>
-
-    <h3>5. Keine Tracking-Cookies & Lokale Erweiterungs-Historie</h3>
-    <p>Keine Werbecookies oder Tracking-Pixel. Webbrowser speichert nur das kryptografisch signierte Sitzungs-Token (RS256 / RSA-2048). Die Chrome-Erweiterung speichert die Historie der letzten bis zu 15 Konvertierungen (inkl. Betragssumme und erzeugtem CSV-Text) <strong>ausschließlich lokal auf Ihrem Endgerät</strong> (<code>chrome.storage.local</code>) und kann jederzeit per Klick geleert werden.</p>
-
-    <h3>6. Ihre Rechte & Aufsichtsbehörde</h3>
-    <p>Ihnen stehen Auskunft, Berichtigung, Löschung, Einschränkung und Widerspruch zu (<a href="mailto:support@statement2muster.com" style="color: var(--primary);">support@statement2muster.com</a>). Zuständige Aufsichtsbehörde: <strong>Österreichische Datenschutzbehörde (DSB)</strong>, Barichgasse 40-42, 1030 Wien (<a href="https://www.dsb.gv.at" target="_blank" rel="noopener" style="color: var(--primary);">dsb.gv.at</a>).</p>
-  `,
-
-  avv: `
-    <h2>Auftragsverarbeitungsvertrag (AVV nach Art. 28 DSGVO)</h2>
-    <p>Für Steuerberater, Wirtschaftsprüfer und Unternehmen bieten wir gemäß Art. 28 Abs. 3 DSGVO einen standardisierten Auftragsverarbeitungsvertrag an.</p>
-    <p>Flüchtige In-Memory-Verarbeitung (Zero Durable Storage) in RAM/<code>tmpfs</code> mit begrenztem 10-Minuten-Cache. Lokale Browser-Erweiterung speichert bis zu 15 Verläufe rein lokal auf dem Client-Gerät.</p>
-    <p><strong>Genehmigte Subprozessoren:</strong></p>
-    <ul>
-      <li><strong>Hetzner Online GmbH (Deutschland):</strong> ISO 27001-Hosting in Frankfurt am Main (Auszugsverarbeitung & RAM-Cache).</li>
-      <li><strong>Stripe Payments Europe, Ltd. (Irland / EU):</strong> Zahlungsabwicklung & Lizenzabrechnung (keine Auszugsinhalte).</li>
-      <li><strong>Plus Five Five, Inc. / Resend (Delaware, USA):</strong> Transaktionale OTP-Zustellung (Resend DPA 27.08.2026, Art. 46 DSGVO SCCs).</li>
-      <li><strong>ImprovMX Inc. (Delaware, USA) & Google Ireland Ltd. (Irland / EU):</strong> MX-Routing und Hosting des Support-Zielpostfachs (ImprovMX DPA 09.09.2026, Google DPF / SCCs).</li>
-    </ul>
-    <p>Vollständiger Vertragstext: <a href="/avv" style="color: var(--primary);" target="_blank">statement2muster.com/avv</a></p>
-  `,
-
-  agb: `
-    <h2>Allgemeine Geschäftsbedingungen (AGB)</h2>
-    <h3>1. Geltungsbereich</h3>
-    <p>Diese AGB gelten für alle Dienstleistungen und Abonnements von Statement2Muster gegenüber Unternehmern im Sinne des § 1 UGB (B2B) und Verbrauchern.</p>
-    <h3>2. Leistungsumfang</h3>
-    <p>Statement2Muster stellt eine webbasierte Software zur Konvertierung von PDF/CSV-Auszügen in standardisierte DATEV- und BMD-Musterformate bereit.</p>
-    <h3>3. Kündigung & Zahlungsmodalitäten</h3>
-    <p>Monatliche Abonnements sind jederzeit zum Ende des jeweiligen Abrechnungsmonats kündbar. Jährliche Abonnements verlängern sich um ein weiteres Jahr, sofern sie nicht vor Ablauf gekündigt werden.</p>
-  `,
-
-  widerruf: `
-    <h2>Widerrufsbelehrung & Refund Policy</h2>
-    <div class="s2m-note" style="display:block">
-      <strong>14 Tage Geld-zurück-Garantie</strong>
-      <p style="margin: 4px 0 0;">Sollte ein unterstütztes Dateiformat technisch nicht wie versprochen in das DATEV/BMD-Muster konvertiert werden können, erstatten wir innerhalb von 14 Tagen 100% des Kaufpreises zurück.</p>
-    </div>
-    <h3>1. Widerrufsrecht für Verbraucher</h3>
-    <p>Sie haben das Recht, binnen vierzehn Tagen ohne Angabe von Gründen diesen Vertrag zu widerrufen. Um Ihr Widerrufsrecht auszuüben, senden Sie eine E-Mail an: <a href="mailto:support@statement2muster.com" style="color: var(--primary);">support@statement2muster.com</a>.</p>
-    <h3>2. Rückerstattungsablauf</h3>
-    <p>Rückzahlungen werden innerhalb von 24–48 Stunden geprüft und über die ursprüngliche Zahlungsmethode (Stripe) ohne Bearbeitungsgebühren erstattet.</p>
-  `
-};
-
-document.querySelectorAll('.legal-link').forEach(link => {
-  link.addEventListener('click', (e) => {
-    e.preventDefault();
-    const type = link.getAttribute('data-legal');
-    if (LEGAL_TEXTS[type]) {
-      legalContent.innerHTML = LEGAL_TEXTS[type];
-      legalModal.classList.remove('hidden');
-    }
-  });
+authModal?.addEventListener('click', event => {
+  if (event.target === authModal) authModal.classList.add('hidden');
 });
-
-if (btnCloseLegal) {
-  btnCloseLegal.addEventListener('click', () => {
-    legalModal.classList.add('hidden');
-  });
-}
-
-// Close modals when clicking backdrop
-[authModal, legalModal].forEach(modal => {
-  if (modal) {
-    modal.addEventListener('click', (e) => {
-      if (e.target === modal) modal.classList.add('hidden');
-    });
-  }
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape') authModal?.classList.add('hidden');
 });
 
 function escapeHtml(text) {
-  return (text || '')
+  return String(text || '')
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")

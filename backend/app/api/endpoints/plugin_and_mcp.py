@@ -23,6 +23,7 @@ from app.api.endpoints.gpt_action import (
     GptConvertRequest,
     GptConvertResponse,
     gpt_convert_statement,
+    ACTIVATION_NOTICE,
     STRIPE_LINKS,
     MAX_FREE_CONVERSIONS
 )
@@ -257,6 +258,7 @@ def format_mcp_conversion_text(resp_data: Dict[str, Any], requested_bank: Option
         return (
             "⚠️ **Kostenloses Demo-Kontingent aufgebraucht**\n\n"
             f"Sie haben das kostenlose Kontingent ({MAX_FREE_CONVERSIONS} Test-Auszüge) für diese Session genutzt.\n\n"
+            f"**{ACTIVATION_NOTICE}**\n\n"
             "**Verfügbare Tarife für erweiterte Nutzung:**\n"
             f"- **Starter (€4.90 / Monat):** [Hier buchen]({STRIPE_LINKS['starter']}) (20 Auszüge monatlich)\n"
             f"- **Business PRO (€29.00 / Monat):** [Hier buchen]({STRIPE_LINKS['pro']}) (Unbegrenzte Auszüge & Multi-Upload)\n"

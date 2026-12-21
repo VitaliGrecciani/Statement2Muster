@@ -2,11 +2,8 @@ import io
 import re
 import csv
 import datetime
-import hashlib
-from decimal import Decimal
-from typing import Tuple, List, Optional, Dict, Any
-import pandas as pd
-from fastapi import HTTPException, status
+from typing import Tuple, List, Optional, Dict
+from fastapi import HTTPException
 from app.core.config import settings
 from app.parsers.base import BaseBankParser
 from app.schemas.canonical import CanonicalTransaction, AccountSummary
@@ -39,66 +36,66 @@ class StructuredCsvParser(BaseBankParser):
         client_entity_id: str = "default"
     ) -> Tuple[List[CanonicalTransaction], Optional[AccountSummary]]:
         text = self._decode_bytes(content)
-        file_hash = hashlib.sha256(content).hexdigest()[:16]
+        max_rows = settings.MAX_ROWS_PER_FILE
+        rows = self._read_rows(text, max_rows)
+        if not rows:
+            return [], None
+        columns = list(rows[0])
 
-        # Detect separator
-        sep = self._detect_separator(text)
-        max_rows = getattr(settings, "MAX_ROWS_PER_FILE", 10000)
-        try:
-            df = pd.read_csv(io.StringIO(text), sep=sep, dtype=str, engine='python', nrows=max_rows + 1)
-        except Exception:
-            df = pd.read_csv(io.StringIO(text), sep=None, dtype=str, engine='python', nrows=max_rows + 1)
+        def preferred(*names):
+            return next((c for name in names for c in columns if c.casefold() == name), None)
 
-        if len(df) > max_rows:
-            raise HTTPException(
-                status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
-                detail=f"File '{filename}' exceeds maximum allowed limit of {max_rows} rows."
-            )
-
-        date_col = next((c for c in df.columns if any(k in str(c).lower() for k in ['buchungstag', 'buchungsdatum', 'datum', 'date', 'tag', 'zeitraum', 'buchung'])), None)
-        valuta_col = next((c for c in df.columns if c != date_col and any(k in str(c).lower() for k in ['valuta', 'wertstellung'])), None)
-        # Prioritize betrag/amount and avoid false positives like 'umsatzart'
-        amount_col = next((c for c in df.columns if any(k in str(c).lower() for k in ['betrag', 'amount']) and not any(ex in str(c).lower() for ex in ['art', 'typ', 'type', 'foreign'])), None)
-        if not amount_col:
-            amount_col = next((c for c in df.columns if any(k in str(c).lower() for k in ['umsatz', 'summe', 'wert']) and not any(ex in str(c).lower() for ex in ['art', 'typ', 'type'])), None)
-        if not amount_col:
-            amount_col = next((c for c in df.columns if any(k in str(c).lower() for k in ['betrag', 'amount', 'umsatz', 'summe', 'wert'])), None)
-        curr_col = next((c for c in df.columns if any(k in str(c).lower() for k in ['währung', 'waehrung', 'currency', 'wkz', 'curr']) and 'foreign' not in str(c).lower()), None)
-        saldo_col = next((c for c in df.columns if any(k in str(c).lower() for k in ['saldo nach buchung', 'kontostand nach', 'endsaldo', 'saldo'])), None)
-        iban_col = next((c for c in df.columns if any(k in str(c).lower() for k in ['auftragskonto', 'kontonummer']) or (str(c).lower().strip() == 'iban')), None)
-        bank_col = next((c for c in df.columns if any(k in str(c).lower() for k in ['bankname', 'institut', 'bank'])), None)
+        # A description headed "Buchungstext" or a value date must not win over the booking date.
+        date_col = preferred('buchungstag', 'buchungsdatum', 'transaction booking date', 'booking date',
+                             'datum', 'date', 'tag', 'buchung') or next(
+            (c for c in columns if re.search(r'datum|date|buchungstag|zeitraum', c, re.I)
+             and not re.search(r'valuta|wertstellung|invoice|value date', c, re.I)), None)
+        valuta_col = next((c for c in columns if c != date_col and re.search(r'valuta|wertstellung|value date', c, re.I)), None)
+        amount_col = preferred('betrag', 'amount', 'transaction amount', 'booking amount', 'umsatz', 'summe', 'wert') or next(
+            (c for c in columns if re.search(r'betrag|amount|umsatz|summe', c, re.I)
+             and not re.search(r'art|typ|foreign|fremd|invoice|gebühr|fee|saldo|balance', c, re.I)), None)
+        curr_col = next((c for c in columns if any(k in str(c).lower() for k in ['währung', 'waehrung', 'currency', 'wkz', 'curr']) and not re.search(r'foreign|fremd|invoice', c, re.I)), None)
+        fx_curr_col = preferred('transaction foreign currency', 'foreign currency', 'fremdwährung', 'fremdwaehrung')
+        fx_amount_col = preferred('transaction foreign amount', 'foreign amount', 'fremdwährungsbetrag', 'fremdwaehrungsbetrag')
+        booking_amount_col = preferred('booking amount')
+        saldo_col = next((c for c in columns if any(k in str(c).lower() for k in ['saldo nach buchung', 'kontostand nach', 'endsaldo', 'saldo'])), None)
+        iban_col = preferred('iban auftragskonto', 'auftragskonto iban', 'auftragskonto', 'iban', 'kontonummer')
+        bank_col = next((c for c in columns if any(k in str(c).lower() for k in ['bankname', 'institut', 'bank'])), None)
 
         # Counterparty / Partner column
-        partner_col = next((c for c in df.columns if c != iban_col and 'iban' not in str(c).lower() and any(k in str(c).lower() for k in ['beguenstigter', 'begünstigter', 'zahlungspflichtiger', 'empfänger', 'empfaenger', 'partner', 'karteninhaber'])), None)
-        partner_iban_col = next((c for c in df.columns if c != iban_col and any(k in str(c).lower() for k in ['partner iban', 'kontonummer/iban', 'gegenkonto iban'])), None)
+        partner_col = next((c for c in columns if c != iban_col and 'iban' not in str(c).lower() and any(k in str(c).lower() for k in ['beguenstigter', 'begünstigter', 'zahlungspflichtiger', 'empfänger', 'empfaenger', 'partner', 'karteninhaber', 'name zahlungsbeteiligter'])), None)
+        partner_iban_col = next((c for c in columns if c != iban_col and any(k in str(c).lower() for k in ['partner iban', 'kontonummer/iban', 'gegenkonto iban', 'iban zahlungsbeteiligter'])), None)
 
         # Purpose / Verwendungszweck column
-        purpose_col = next((c for c in df.columns if any(k in str(c).lower() for k in ['verwendungszweck', 'zahlungsgrund', 'zweck', 'purpose'])), None)
+        purpose_col = next((c for c in columns if any(k in str(c).lower() for k in ['verwendungszweck', 'zahlungsgrund', 'zweck', 'purpose'])), None)
 
         # General text / description column
-        text_col = next((c for c in df.columns if c not in (iban_col, partner_col, purpose_col) and any(k in str(c).lower() for k in ['beschreibung', 'description', 'text', 'details', 'name', 'buchungstext'])), None)
+        text_col = next((c for c in columns if c not in (iban_col, partner_col, purpose_col) and any(k in str(c).lower() for k in ['beschreibung', 'description', 'text', 'details', 'name', 'buchungstext'])), None)
 
         # Dedicated reference column (must not be the bank account itself)
-        ref_col = next((c for c in df.columns if c not in (iban_col, partner_col, purpose_col, text_col) and any(k in str(c).lower() for k in ['referenz', 'reference', 'beleg', 'transaktion', 'auftragsnummer', 'mandatsreferenz'])), None)
+        ref_col = next((c for c in columns if c not in (iban_col, partner_col, purpose_col, text_col) and any(k in str(c).lower() for k in ['referenz', 'reference', 'transaction id', 'beleg', 'transaktion', 'auftragsnummer', 'mandatsreferenz'])), None)
 
         if not date_col or not amount_col:
             return [], None
 
         account_id = "Bank_CSV"
         bank_name = "Structured CSV"
-        if iban_col and len(df) > 0 and pd.notna(df[iban_col].iloc[0]):
-            account_id = str(df[iban_col].iloc[0]).strip().replace(" ", "")
-        if bank_col and len(df) > 0 and pd.notna(df[bank_col].iloc[0]):
-            bank_name = str(df[bank_col].iloc[0]).strip()
+        if iban_col:
+            owners = [re.sub(r"\s+", "", row[iban_col]).upper() for row in rows]
+            if any(owners) and not all(owners):
+                raise HTTPException(422, "Auftragskonto fehlt in einem Teil der CSV-Buchungen.")
+            account_id = owners[0] or account_id
+        if bank_col and rows[0][bank_col]:
+            bank_name = str(rows[0][bank_col]).strip()
 
         transactions: List[CanonicalTransaction] = []
         row_saldos: List[Tuple[int, int]] = []
 
-        for idx, row in df.iterrows():
-            date_val = str(row[date_col]).strip() if pd.notna(row[date_col]) else ""
+        for idx, row in enumerate(rows):
+            date_val = str(row[date_col]).strip() if row[date_col] else ""
             parsed_date = self._parse_date(date_val)
 
-            raw_amount = str(row[amount_col]).strip() if pd.notna(row[amount_col]) else ""
+            raw_amount = str(row[amount_col]).strip() if row[amount_col] else ""
             if not raw_amount:
                 amount_cents, detected_curr, is_valid_amount = 0, None, False
             else:
@@ -117,41 +114,59 @@ class StructuredCsvParser(BaseBankParser):
 
             # Per-row account ID isolation (prevents account mixing across multiple rows/IBANs)
             row_account_id = account_id
-            if iban_col and pd.notna(row[iban_col]):
-                row_account_id = str(row[iban_col]).strip().replace(" ", "")
+            if iban_col and row[iban_col]:
+                row_account_id = owners[idx]
 
-            curr = str(row[curr_col]).strip() if (curr_col and pd.notna(row[curr_col])) else (detected_curr or "EUR")
+            curr = row[curr_col].strip().upper() if curr_col and row[curr_col] else (detected_curr or "EUR")
+            if not re.fullmatch(r"[A-Z]{3}", curr) or (detected_curr and detected_curr != curr):
+                row_validation = "ERROR"
+                row_warnings.append("Unklare oder widersprüchliche Währung.")
+
+            fx_currency = row[fx_curr_col].upper() if fx_curr_col else ""
+            fx_value = row[fx_amount_col] if fx_amount_col else ""
+            fx_cents = None
+            if fx_currency or fx_value:
+                fx_cents, detected_fx, valid_fx = self._parse_amount_to_cents(fx_value)
+                if (not valid_fx or not re.fullmatch(r"[A-Z]{3}", fx_currency)
+                        or (detected_fx and detected_fx != fx_currency)):
+                    row_validation = "ERROR"
+                    row_warnings.append("Unklare Fremdwährung oder ungültiger Fremdwährungsbetrag.")
+            if booking_amount_col and row[booking_amount_col]:
+                settled, detected_settled, valid_settled = self._parse_amount_to_cents(row[booking_amount_col])
+                if not valid_settled or settled != amount_cents or (detected_settled and detected_settled != curr):
+                    row_validation = "ERROR"
+                    row_warnings.append("Buchungsbetrag stimmt nicht mit dem Transaktionsbetrag überein.")
 
             # Construct clear, professional booking description
             text_parts = []
-            if partner_col and pd.notna(row[partner_col]):
+            if partner_col and row[partner_col]:
                 p_val = str(row[partner_col]).strip()
                 if p_val:
                     text_parts.append(p_val)
-            if purpose_col and pd.notna(row[purpose_col]):
+            if purpose_col and row[purpose_col]:
                 purp_val = str(row[purpose_col]).strip()
                 if purp_val and purp_val not in text_parts:
                     text_parts.append(purp_val)
-            elif text_col and pd.notna(row[text_col]):
+            elif text_col and row[text_col]:
                 t_val = str(row[text_col]).strip()
                 if t_val and t_val not in text_parts:
                     text_parts.append(t_val)
 
             if text_parts:
                 desc = " - ".join(text_parts)
-            elif text_col and pd.notna(row[text_col]):
+            elif text_col and row[text_col]:
                 desc = str(row[text_col]).strip()
-            elif purpose_col and pd.notna(row[purpose_col]):
+            elif purpose_col and row[purpose_col]:
                 desc = str(row[purpose_col]).strip()
             else:
                 desc = ""
 
             # Reference extraction: dedicated column or regex invoice pattern
             ref = ""
-            if ref_col and pd.notna(row[ref_col]):
+            if ref_col and row[ref_col]:
                 ref = str(row[ref_col]).strip()
 
-            if not ref and purpose_col and pd.notna(row[purpose_col]):
+            if not ref and purpose_col and row[purpose_col]:
                 p_str = str(row[purpose_col]).strip()
                 match = re.search(r'\b(?:RE-|RE\s+|Rechnung\s*(?:Nr\.?)?\s*|Rg\.?\s*|INV-|Invoice\s*(?:No\.?)?\s*)([A-Za-z0-9\-_/]+)\b', p_str, re.IGNORECASE)
                 if match:
@@ -160,24 +175,31 @@ class StructuredCsvParser(BaseBankParser):
             if not ref:
                 ref = f"CSV-{idx+1}"
 
-            if saldo_col and pd.notna(row[saldo_col]):
+            if saldo_col and row[saldo_col]:
                 raw_saldo = str(row[saldo_col]).strip()
-                saldo_cents, _, _ = self._parse_amount_to_cents(raw_saldo)
-                row_saldos.append((amount_cents, saldo_cents))
+                saldo_cents, saldo_currency, valid_saldo = self._parse_amount_to_cents(raw_saldo)
+                if valid_saldo and (not saldo_currency or saldo_currency == curr):
+                    row_saldos.append((amount_cents, saldo_cents))
+                else:
+                    row_validation = "ERROR"
+                    row_warnings.append("Ungültiger Kontostand.")
 
             parsed_valuta = (
                 self._parse_date(str(row[valuta_col]).strip())
-                if (valuta_col and pd.notna(row[valuta_col]))
+                if (valuta_col and row[valuta_col])
                 else None
             )
+            if valuta_col and row[valuta_col] and parsed_valuta is None:
+                row_validation = "ERROR"
+                row_warnings.append("Ungültiges Valutadatum.")
             partner_val = (
                 str(row[partner_col]).strip()
-                if (partner_col and pd.notna(row[partner_col]) and str(row[partner_col]).strip())
+                if (partner_col and row[partner_col] and str(row[partner_col]).strip())
                 else None
             )
             partner_iban_val = (
-                str(row[partner_iban_col]).strip().replace(" ", "")
-                if (partner_iban_col and pd.notna(row[partner_iban_col]) and str(row[partner_iban_col]).strip())
+                re.sub(r"\s+", "", row[partner_iban_col]).upper()
+                if (partner_iban_col and row[partner_iban_col] and str(row[partner_iban_col]).strip())
                 else None
             )
             if partner_iban_val and row_account_id and partner_iban_val == row_account_id:
@@ -197,6 +219,8 @@ class StructuredCsvParser(BaseBankParser):
                 description=desc,
                 partner=partner_val,
                 partner_iban=partner_iban_val,
+                foreign_currency=fx_currency or None,
+                foreign_amount_cents=fx_cents,
                 reference=ref,
                 validation_status=row_validation,
                 warnings=row_warnings
@@ -205,7 +229,16 @@ class StructuredCsvParser(BaseBankParser):
 
         opening_balance_cents = None
         closing_balance_cents = None
-        if row_saldos:
+        if row_saldos and len(row_saldos) == len(transactions):
+            # Accept both statement orders, but never let cancelling intermediate errors pass.
+            forward = all(prev[1] + cur[0] == cur[1] for prev, cur in zip(row_saldos, row_saldos[1:]))
+            reverse = all(cur[1] + prev[0] == prev[1] for prev, cur in zip(row_saldos, row_saldos[1:]))
+            if reverse and not forward:
+                row_saldos.reverse()
+            elif not forward:
+                for tx in transactions:
+                    tx.validation_status = "ERROR"
+                    tx.warnings.append("Laufende Kontostände stimmen nicht mit den Buchungen überein.")
             first_amount, first_saldo = row_saldos[0]
             _, last_saldo = row_saldos[-1]
             opening_balance_cents = first_saldo - first_amount
@@ -223,6 +256,30 @@ class StructuredCsvParser(BaseBankParser):
 
         return transactions, account_summary
 
+    def _read_rows(self, text: str, max_rows: int) -> List[Dict[str, str]]:
+        # csv.reader preserves literal "NA", leading zeros and quoted multiline fields.
+        reader = csv.reader(io.StringIO(text, newline=""), delimiter=self._detect_separator(text.lstrip()),
+                            skipinitialspace=True, strict=True)
+        headers = None
+        rows = []
+        try:
+            for values in reader:
+                if not values or (len(values) == 1 and not values[0].strip()):
+                    continue
+                if headers is None:
+                    headers = [field.strip() or f"__blank_{i}" for i, field in enumerate(values)]
+                    if len(headers) > 256 or len({h.casefold() for h in headers}) != len(headers):
+                        raise HTTPException(422, "CSV enthält zu viele oder doppelte Spaltenüberschriften.")
+                    continue
+                if len(rows) >= max_rows:
+                    raise HTTPException(413, f"CSV überschreitet das Limit von {max_rows} Buchungen.")
+                if len(values) != len(headers):
+                    raise HTTPException(422, f"CSV-Zeile {reader.line_num} hat eine abweichende Spaltenzahl.")
+                rows.append(dict(zip(headers, (v.strip() for v in values))))
+        except csv.Error as exc:
+            raise HTTPException(422, f"CSV-Format in Zeile {reader.line_num} fehlerhaft.") from exc
+        return rows
+
     def _decode_bytes(self, content: bytes) -> str:
         for enc in ['utf-8-sig', 'utf-8', 'windows-1252', 'latin-1']:
             try:
@@ -237,10 +294,11 @@ class StructuredCsvParser(BaseBankParser):
         return max(counts, key=counts.get) if any(counts.values()) else ";"
 
     def _parse_date(self, val: str) -> Optional[datetime.date]:
-        val = val.strip()
-        for fmt in ('%d.%m.%Y', '%Y-%m-%d', '%d/%m/%Y', '%Y/%m/%d', '%d.%m.%y'):
+        # Recognize genuine timestamps, never silently clip a corrupt date or a second date.
+        val = re.sub(r'[T ](?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:[.,]\d{1,6})?)?(?:Z|[+-](?:[01]\d|2[0-3]):?[0-5]\d)?$', '', val.strip())
+        for fmt in ('%d.%m.%Y', '%Y-%m-%d', '%d/%m/%Y', '%Y/%m/%d', '%Y.%m.%d', '%d.%m.%y', '%d/%m/%y'):
             try:
-                return datetime.datetime.strptime(val[:10], fmt).date()
+                return datetime.datetime.strptime(val, fmt).date()
             except ValueError:
                 continue
         return None
@@ -250,59 +308,31 @@ class StructuredCsvParser(BaseBankParser):
         Extracts currency and converts amount string to exact integer cents without float.
         Returns (cents, currency, is_valid).
         """
-        currency = None
-        val_upper = val.strip().upper()
-        if "€" in val or "EUR" in val_upper:
-            currency = "EUR"
-        elif "$" in val or "USD" in val_upper:
-            currency = "USD"
-        elif "£" in val or "GBP" in val_upper:
-            currency = "GBP"
-        elif "CHF" in val_upper:
-            currency = "CHF"
-
-        is_negative = False
-        # German banking/accounting suffixes: 'S' = Soll (debit / negative), 'H' = Haben (credit / positive)
-        if val_upper.endswith(" S") or val_upper.endswith("S") or val_upper.endswith(" SOLL"):
-            is_negative = True
-        elif val_upper.endswith(" H") or val_upper.endswith("H") or val_upper.endswith(" HABEN"):
-            is_negative = False
-
-        cleaned = re.sub(r'[^\d,\.\-\+]', '', val).strip()
-        if not cleaned:
-            return 0, currency, False
-
-        # Handle negative sign at end (e.g. "12,50-")
-        if cleaned.endswith('-'):
-            is_negative = True
-            cleaned = cleaned[:-1]
-        elif cleaned.startswith('-'):
-            is_negative = True
-            cleaned = cleaned[1:]
-        elif cleaned.startswith('+'):
-            cleaned = cleaned[1:]
-
-        if not cleaned:
-            return 0, currency, False
-
-        # Distinguish European (1.234,56) vs US (1,234.56)
-        if ',' in cleaned and '.' in cleaned:
-            if cleaned.rfind(',') > cleaned.rfind('.'):
-                # 1.234,56 -> replace . with '' and , with .
-                cleaned = cleaned.replace('.', '').replace(',', '.')
-            else:
-                # 1,234.56 -> replace , with ''
-                cleaned = cleaned.replace(',', '')
-        elif ',' in cleaned:
-            # 12,50 -> 12.50
-            cleaned = cleaned.replace(',', '.')
-
-        try:
-            dec = Decimal(cleaned)
-            cents = int((dec * Decimal(100)).to_integral_value())
-            if is_negative:
-                cents = -cents
-            return cents, currency, True
-        except Exception:
-            return 0, currency, False
-
+        raw = val.upper().strip()
+        aliases = {"€": "EUR", "$": "USD", "£": "GBP"}
+        markers = re.findall(r"EUR|USD|GBP|CHF|[€$£]", raw)
+        currency = aliases.get(markers[0], markers[0]) if markers else None
+        invalid = (0, currency, False)
+        if len(markers) > 1 or len(raw) > 64:
+            return invalid
+        # Reject stray characters, conflicting signs, partial decimals and ambiguous thousands.
+        raw = re.sub(r"^(?:EUR|USD|GBP|CHF|[€$£])|(?:EUR|USD|GBP|CHF|[€$£])$", "", raw).strip()
+        m = re.fullmatch(r"([+-]?)\s*([0-9][0-9., '\u00a0\u202f]*)\s*(SOLL|HABEN|CR|DR|S|H|[+-])?", raw)
+        if not m:
+            return invalid
+        prefix, number, suffix = m.groups()
+        if prefix and suffix:
+            return invalid
+        number = number.strip()
+        if re.fullmatch(r"[0-9]{1,3}(?:[ '\u00a0\u202f][0-9]{3})+(?:[.,][0-9]{1,2})?", number):
+            number = re.sub(r"[ '\u00a0\u202f]", "", number)
+        elif re.fullmatch(r"[0-9]{1,3}(?:\.[0-9]{3})+,[0-9]{1,2}", number):
+            number = number.replace(".", "")
+        elif re.fullmatch(r"[0-9]{1,3}(?:,[0-9]{3})+\.[0-9]{1,2}", number):
+            number = number.replace(",", "")
+        if not re.fullmatch(r"[0-9]{1,13}(?:[.,][0-9]{1,2})?", number):
+            return invalid
+        whole, _, part = number.replace(",", ".").partition(".")
+        cents = int(whole) * 100 + int(part.ljust(2, "0"))
+        sign = -1 if (prefix or suffix) in ("-", "SOLL", "S", "DR") else 1
+        return sign * cents, currency, True
