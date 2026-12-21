@@ -509,6 +509,8 @@ async def test_playwright_landing_sample_live_upload_and_download():
                     await page.click("#btn-load-sample")
                     await page.wait_for_selector("#demo-result:not(.hidden)")
                     assert await page.inner_text("#demo-count") == "14"
+                    assert await page.inner_text("#demo-recon-text") == "Kein Saldenabgleich"
+                    assert await page.is_hidden("#demo-recon-badge svg")
 
                     # Download DATEV sample -> check EXTF Row 1 has 22 fields & "EUR" in col 22
                     async with page.expect_download() as dl_info:

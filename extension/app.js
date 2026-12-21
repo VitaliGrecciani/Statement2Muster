@@ -704,7 +704,11 @@ function parseCsvClientSide(csvText, filename = 'statement.csv') {
     const descending = balances.every((n, i) => !i || n + readMoneyClient(transactions[i-1].amountStr).cents === balances[i-1]);
     if (!ascending && !descending) throw new Error('Saldenabweichung in CSV-Datei. Bitte prüfen.');
   }
-  return { transactions, accounts: Array.from(accounts.values()) };
+  return {
+    transactions, accounts: Array.from(accounts.values()),
+    reconciliation: balances.length === transactions.length && transactions.length > 1 && accounts.size === 1
+      ? 'BALANCED' : 'UNVERIFIED',
+  };
 }
 
 function parseStrictDmyClient(raw) {
@@ -1846,7 +1850,6 @@ function applyClientSideExportToPreview(result, fmt, batchName) {
     currentCsvBlob = null;
     currentCsvText = '';
     if (btnDownloadCsv) btnDownloadCsv.disabled = true;
-    currentCsvText = '';
     if (blocks.length === 1 && /Valuta/i.test(blocks[0]) && !valutaAsBookingCheckbox.checked) retryValuta?.classList.remove('hidden');
     showPreviewWarnings([...allWarnings, ...blocks], true);
     return { blocked: true };
@@ -1865,14 +1868,15 @@ function applyClientSideExportToPreview(result, fmt, batchName) {
   showPreviewWarnings(allWarnings, false);
 
   if (batchName) {
-    const totalFormatted = ((result.transactions || []).reduce((a, t) => a + (Number(t.amount_cents) || 0), 0) / 100)
-      .toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+    const txs = result.transactions || [];
+    const totalFormatted = formatTotal(txs.reduce((a, t) => a + (Number(t.amount_cents) || 0), 0) / 100, txs);
     saveToHistory({
       id: Date.now().toString(),
       filename: batchName,
       timestamp: new Date().toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
       count: (result.transactions || []).length,
       totalSum: totalFormatted,
+      reconciliation: result.overall_reconciliation,
       csvText: currentCsvText,
       format: fmt,
       isMixed: Object.keys(result.accounts || {}).length > 1 || (currentAccountsFound || []).length > 1
@@ -2042,7 +2046,7 @@ function updateReconciliationBadge(status) {
     badge.style.color = '#046a4e';
     badge.style.borderColor = '#059669';
     if (icon) icon.textContent = '✓';
-    if (text) text.textContent = 'Salden ausgeglichen (Solldoppik)';
+    if (text) text.textContent = 'Salden ausgeglichen';
   } else if (status === 'DISCREPANCY') {
     badge.style.background = '#fef2f2';
     badge.style.color = '#991b1b';
@@ -2054,7 +2058,7 @@ function updateReconciliationBadge(status) {
     badge.style.color = '#382823';
     badge.style.borderColor = '#d5c3ba';
     if (icon) icon.textContent = 'ℹ';
-    if (text) text.textContent = 'Einzelbeleg (kein Saldo)';
+    if (text) text.textContent = 'Kein Saldenabgleich';
   }
 }
 
@@ -2202,6 +2206,7 @@ async function processBackendConversion(files, convGen = activeOperationGen) {
       timestamp: new Date().toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
       count: stats.count,
       totalSum: stats.totalFormatted,
+      reconciliation: data.overall_reconciliation,
       csvText: currentCsvText,
       format: finalFormat,
       isMixed: isMixed
@@ -2231,6 +2236,7 @@ async function processClientSideFiles(files, convGen = activeOperationGen) {
       const text = await readFileAsText(file);
       if (convGen !== activeOperationGen) return;
       const res = parseCsvClientSide(text, file.name);
+      reconStatuses.push(res.reconciliation);
       if (!res.transactions.length) throw new Error('Keine Buchungen in einer CSV-Datei erkannt.');
       if (res.transactions.length > 0) {
         res.transactions.forEach(t => {
@@ -2321,7 +2327,7 @@ async function processClientSideFiles(files, convGen = activeOperationGen) {
   const accountsFound = Object.values(processedAccounts);
   const overallRecon = (chainDiscrepancy || reconStatuses.includes('DISCREPANCY'))
     ? 'DISCREPANCY'
-    : (reconStatuses.length > 0 && reconStatuses.every(s => s === 'BALANCED'))
+    : (reconStatuses.length === files.length && reconStatuses.every(s => s === 'BALANCED'))
       ? 'BALANCED'
       : 'UNVERIFIED';
 
@@ -2964,7 +2970,7 @@ function renderHistoryView() {
         tabConvert.classList.add('active');
         tabHistory.classList.remove('active');
         displayPreview(item.csvText);
-        updateReconciliationBadge('UNVERIFIED');
+        updateReconciliationBadge(item.reconciliation || 'UNVERIFIED');
         renderSafeguards([], 0);
         setSavedFormatLock(true);
       });

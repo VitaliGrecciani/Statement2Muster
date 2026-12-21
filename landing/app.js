@@ -203,6 +203,7 @@ function showDemoWarnings(messages, isError = false) {
 
 function updateLandingReconBadge(status) {
   if (!demoReconBadge || !demoReconText) return;
+  demoReconBadge.querySelector('svg')?.classList.toggle('hidden', status !== 'BALANCED');
   if (status === 'BALANCED') {
     demoReconBadge.className = 's2m-badge s2m-badge--success';
     demoReconText.textContent = 'Salden ausgeglichen';
@@ -211,7 +212,7 @@ function updateLandingReconBadge(status) {
     demoReconText.textContent = 'Saldenabweichung erkannt';
   } else {
     demoReconBadge.className = 's2m-badge s2m-badge--info';
-    demoReconText.textContent = 'Exportvorschau bereit';
+    demoReconText.textContent = 'Kein Saldenabgleich';
   }
 }
 
@@ -550,7 +551,7 @@ if (btnLoadSample) {
     setTimeout(() => {
       if (opGen !== activeLandingOpGen) return;
       const out = buildSampleExport(getSelectedLandingFormat());
-      updateLandingReconBadge('BALANCED');
+      updateLandingReconBadge('UNVERIFIED');
       if (out.replacedCount > 0) {
         showDemoWarnings([`${out.replacedCount} Sonderzeichen außerhalb Windows-1252 wurden durch '?' ersetzt.`], false);
       } else {
