@@ -1,0 +1,202 @@
+{
+  "amex-datev": {
+    "title": "Amex-Abrechnungen für DATEV vorbereiten",
+    "topic": "American Express",
+    "headline": "Amex-Auszüge für <em>DATEV</em> vorbereiten.",
+    "description": "Lesen Sie Ihre American-Express-Abrechnung aus PDF oder CSV ein. Prüfen Sie Belastungen, Gutschriften und das Buchungsdatum vor dem Export als DATEV EXTF.",
+    "intro": "Laden Sie eine digitale Kreditkartenabrechnung mit lesbarem Text oder eine CSV hoch. Vergleichen Sie die Beträge mit der Abrechnung und laden Sie den Buchungsstapel als DATEV EXTF herunter.",
+    "color": "sky",
+    "file": "amex_april.pdf",
+    "sample": "Kartenumsatz",
+    "rows": [
+      [
+        "Belastung",
+        "−124,90 €"
+      ],
+      [
+        "Gutschrift",
+        "+24,90 €"
+      ],
+      [
+        "Summe",
+        "−100,00 €"
+      ]
+    ],
+    "chip": "2 Buchungen · EUR",
+    "section": "Die Kartenabrechnung prüfen",
+    "steps": [
+      [
+        "Abrechnung auswählen",
+        "Laden Sie einen digitalen Amex-Auszug mit auswählbarem Text oder eine CSV mit Buchungsdatum und Betrag. Reine Bildscans lassen sich nicht auslesen."
+      ],
+      [
+        "Buchungen vergleichen",
+        "Prüfen Sie auf der Abrechnung, welches Datum als Buchungstag gilt. Achten Sie bei Gutschriften auf das Vorzeichen und bei Fremdwährungen auf den tatsächlich abgerechneten Betrag."
+      ],
+      [
+        "DATEV EXTF wählen",
+        "Prüfen Sie, ob alle Zeilen zum selben Konto gehören. Laden Sie die CSV herunter und vergleichen Sie die Vorschau in Ihrer Buchhaltungssoftware mit dem Auszug."
+      ]
+    ],
+    "faq": [
+      [
+        "Kann ich eine Abrechnung mit mehreren Karten hochladen?",
+        "Prüfen Sie die Zuordnung zum Abrechnungskonto. Erkennt der Konverter verschiedene Konten, sperrt er den gemeinsamen Export. Verwenden Sie in diesem Fall getrennte Auszüge."
+      ],
+      [
+        "Was mache ich mit einer gescannten Abrechnung?",
+        "Verwenden Sie die Original-PDF mit Textschicht oder eine strukturierte CSV aus dem Kartenportal. Ein Foto oder ein reiner Bildscan genügt nicht."
+      ]
+    ]
+  },
+  "wise-datev": {
+    "title": "Wise-CSV für DATEV vorbereiten",
+    "topic": "Wise · TransferWise",
+    "headline": "Wise-Umsätze für <em>DATEV</em> aufbereiten.",
+    "description": "Wise-Kontoauszüge als CSV einlesen. Prüfen Sie für jede Währung Datum, Betrag und Buchungstext, bevor Sie die Datei für DATEV exportieren.",
+    "intro": "Wählen Sie bei Wise einen Kontoauszug für eine Währung. In der Vorschau sehen Sie Datum, Betrag und Buchungstext. Prüfen Sie die Summe und laden Sie die CSV für DATEV herunter.",
+    "color": "sage",
+    "file": "wise_eur.csv",
+    "sample": "EUR-Konto",
+    "rows": [
+      [
+        "Eingang",
+        "+850,00 €"
+      ],
+      [
+        "Überweisung",
+        "−215,50 €"
+      ],
+      [
+        "Summe",
+        "+634,50 €"
+      ]
+    ],
+    "chip": "Eine Währung je Export",
+    "section": "Wise-Dateien getrennt verarbeiten",
+    "steps": [
+      [
+        "Eine Währung auswählen",
+        "Exportieren Sie den gewünschten Zeitraum als Kontoauszug für ein einzelnes Währungskonto. Verarbeiten Sie beispielsweise EUR und USD getrennt."
+      ],
+      [
+        "Spalten prüfen",
+        "Verwenden Sie eine CSV mit den Spalten „Date“, „Amount“ und „Currency“ oder den deutschen Entsprechungen. Bewahren Sie Kopfzeile und Vorzeichen auf."
+      ],
+      [
+        "Summe abgleichen",
+        "Vergleichen Sie Ein- und Ausgänge mit dem Wise-Auszug. Wählen Sie DATEV EXTF und prüfen Sie die Kontozuordnung im Importdialog."
+      ]
+    ],
+    "faq": [
+      [
+        "Kann ich mehrere Währungen in einer Datei exportieren?",
+        "Der gemeinsame Export wird bei gemischten Währungen gesperrt. Wählen Sie für jedes Währungskonto eine eigene Datei."
+      ],
+      [
+        "Welcher Betrag wird übernommen?",
+        "Verwenden Sie die Spalte mit der Kontobewegung in der Kontowährung. Prüfen Sie bei einem Umtausch jede Kontoseite gegen ihren eigenen Auszug. Der Konverter ermittelt keinen neuen Wechselkurs."
+      ]
+    ]
+  },
+  "paypal-datev": {
+    "title": "PayPal-Auszüge für DATEV aufbereiten",
+    "topic": "PayPal",
+    "headline": "PayPal-Auszüge vor dem <em>DATEV</em>-Import prüfen.",
+    "description": "Bereiten Sie eine strukturierte PayPal-CSV für DATEV vor. Vergleichen Sie Kontobewegungen, Erstattungen und Gebühren mit dem Auszug und prüfen Sie die Vorschau.",
+    "intro": "Verwenden Sie eine CSV mit einem eindeutigen Betrag pro Kontobewegung. Vergleichen Sie Zahlungen und Erstattungen mit dem PayPal-Auszug, bevor Sie die Datei für DATEV herunterladen.",
+    "color": "clay",
+    "file": "paypal_april.csv",
+    "sample": "Kontobewegung",
+    "rows": [
+      [
+        "Zahlung",
+        "+68,00 €"
+      ],
+      [
+        "Erstattung",
+        "−18,00 €"
+      ],
+      [
+        "Summe",
+        "+50,00 €"
+      ]
+    ],
+    "chip": "Zahlung und Erstattung",
+    "section": "Die richtigen Beträge übernehmen",
+    "steps": [
+      [
+        "Datei vorbereiten",
+        "Verwenden Sie pro Konto und Währung einen Auszug. Die CSV braucht eine Kopfzeile mit Datum und einer eindeutigen Betragsspalte, zum Beispiel „Datum“, „Betrag“ und „Währung“."
+      ],
+      [
+        "Gebühren kontrollieren",
+        "PayPal-Berichte können Brutto, Gebühr und Netto nebeneinander ausweisen. Prüfen Sie, welche Spalte der Bewegung auf dem Konto entspricht. Die Vorschau ersetzt keine Prüfung der Gebühren."
+      ],
+      [
+        "Rückzahlungen abgleichen",
+        "Kontrollieren Sie die Vorzeichen bei Erstattungen und die Summe des Zeitraums. Wählen Sie DATEV EXTF und prüfen Sie das Ergebnis vor dem Import."
+      ]
+    ],
+    "faq": [
+      [
+        "Reicht eine CSV mit Brutto, Gebühr und Netto?",
+        "Eine Datei mit nur diesen Betragsfeldern hat keine eindeutige Spalte „Betrag“. Verwenden Sie einen Kontoauszug mit dem gebuchten Betrag oder bereiten Sie eine Kopie der CSV mit klar benannter Betragsspalte vor."
+      ],
+      [
+        "Wird für jede Gebühr eine zusätzliche Buchung angelegt?",
+        "Verlassen Sie sich auf die Bewegungen im Auszug und kontrollieren Sie vorhandene Gebührenzeilen. Der Konverter erzeugt aus separaten Gebührenspalten keine zusätzlichen Buchungen."
+      ]
+    ]
+  },
+  "bmd-konverter": {
+    "title": "Bankauszüge für BMD vorbereiten · 22 oder 8 Spalten",
+    "topic": "BMD · Österreich",
+    "headline": "Das passende Format für <em>BMD</em> wählen.",
+    "description": "PDF- und CSV-Auszüge für BMD vorbereiten. Wählen Sie BMD Bankauszug mit 22 Spalten oder BMD NTCS mit 8 Spalten und prüfen Sie die Buchungen vor dem Import.",
+    "intro": "Erwartet Ihr Importprofil „Transaction Booking Date“ als erste Spalte? Wählen Sie BMD Bankauszug mit 22 Spalten. Für ein bestehendes Profil mit acht Spalten steht BMD NTCS separat bereit.",
+    "color": "sand",
+    "file": "bankauszug.csv",
+    "sample": "BMD Bankauszug",
+    "rows": [
+      [
+        "Spalten",
+        "22"
+      ],
+      [
+        "Trennzeichen",
+        "Semikolon"
+      ],
+      [
+        "Zeichensatz",
+        "UTF-8 BOM"
+      ]
+    ],
+    "chip": "Transaction Booking Date",
+    "section": "Vom Auszug zur passenden CSV",
+    "steps": [
+      [
+        "Importprofil vergleichen",
+        "Prüfen Sie in der Buchhaltungssoftware die erwarteten Spalten. BMD Bankauszug hat 22 Spalten und beginnt mit „Transaction Booking Date“. BMD NTCS hat acht Spalten."
+      ],
+      [
+        "Datum kontrollieren",
+        "Fehlt in einem Erste-Auszug der Buchungstag, können Sie die Übernahme des Valutadatums bestätigen. Bei Erste Visa gilt die Spalte „Buchung“. Das Datum kann vom Online-Export abweichen."
+      ],
+      [
+        "CSV testen",
+        "Vergleichen Sie Anzahl und Summe der Buchungen mit der Vorlage. Prüfen Sie die Spaltenzuordnung zunächst im Testmandanten, bevor Sie echte Buchungen übernehmen."
+      ]
+    ],
+    "faq": [
+      [
+        "Warum fehlt die Spalte „Transaction Booking Date“?",
+        "Wählen Sie „BMD Bankauszug · 22 Spalten“. Das eigenständige BMD-NTCS-Profil mit acht Spalten nutzt eine andere Struktur. Das Format lässt sich in der Vorschau umstellen."
+      ],
+      [
+        "Wann ist ein Saldenabgleich möglich?",
+        "Der Auszug muss einen Anfangs- und einen Endsaldo enthalten. Fehlen diese Angaben, prüfen Sie die Summe selbst. Bei einer erkannten Abweichung bleibt der Export gesperrt."
+      ]
+    ]
+  }
+}

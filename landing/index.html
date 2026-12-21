@@ -35,7 +35,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=3.1">
+  <link rel="stylesheet" href="styles.css?v=3.2">
   <link rel="stylesheet" href="makethis.css">
 
   <!-- Structured Data / JSON-LD for Google Rich Snippets -->
@@ -68,6 +68,14 @@
         "@type": "FAQPage",
         "@id": "https://www.statement2muster.com/#faq",
         "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Mein Tarif ist nach der Zahlung noch nicht aktiv. Was kann ich tun?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Die Freischaltung kann sich verzögern. Melden Sie sich mit der bei Stripe verwendeten E-Mail-Adresse an. Zahlen Sie nicht erneut. Schreiben Sie an support@statement2muster.com und senden Sie keine Auszüge, Anmeldecodes oder Zahlungsdaten."
+            }
+          },
           {
             "@type": "Question",
             "name": "Wie sicher sind meine Bank- und Kreditkartendaten?",
@@ -141,17 +149,17 @@
             <a href="#features" class="s2m-btn s2m-btn--secondary s2m-btn--lg">So wird geprüft</a>
           </div>
           <ul class="s2m-trust">
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="1.5"/><path d="M4 9h16M4 14.5h16M10 3.5v17"/></svg>DATEV &amp; BMD NTCS / RZL</li>
-            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="1.5"/><path d="M8 10.5V7.5a4 4 0 018 0v3"/></svg>In-Memory, keine Speicherung</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="1.5"/><path d="M4 9h16M4 14.5h16M10 3.5v17"/></svg>DATEV EXTF &amp; BMD</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="1.5"/><path d="M8 10.5V7.5a4 4 0 018 0v3"/></svg>Auszüge im Arbeitsspeicher</li>
             <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="4" y="4" width="16" height="7" rx="1.5"/><rect x="4" y="13" width="16" height="7" rx="1.5"/><path d="M8 7.5h.01M8 16.5h.01" stroke-linecap="round" stroke-width="2"/></svg>Server in Nürnberg</li>
           </ul>
         </div>
 
         <!-- Illustration: Saldenabgleich -->
         <div class="s2m-panel s2m-panel--sand">
-          <div class="s2m-scene s2m-scene--lg" role="img" aria-label="Saldenabgleich: Anfangssaldo plus Buchungen ergibt den Endsaldo laut Auszug, Ergebnis stimmt">
+          <div class="s2m-scene s2m-scene--lg s2m-scene--balance" role="img" aria-label="Saldenabgleich: Anfangssaldo plus Buchungen ergibt den Endsaldo laut Auszug, Ergebnis stimmt">
             <div class="s2m-chip" style="right:6%;top:7%;z-index:2"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 1.8h6l3 3v9.4h-9z"/><path d="M9.5 1.8v3h3M5.5 8.5h5M5.5 11h5"/></svg>sparkasse_2026-03.pdf</div>
-            <div class="s2m-float" style="left:8%;top:21%;width:72%">
+            <div class="s2m-float">
               <div class="s2m-float__title">Saldenabgleich <small>Sparkasse · März</small></div>
               <div class="s2m-row"><span>Anfangssaldo</span><span class="s2m-num">12.480,00 €</span></div>
               <div class="s2m-row"><span>Buchungen (25)</span><span class="s2m-num">−7.476,21 €</span></div>
@@ -170,7 +178,7 @@
         <div class="s2m-card">
           <div class="s2m-card__head">
             <div>
-              <div class="s2m-eyebrow">Beispiel ansehen</div>
+              <div class="s2m-eyebrow">Beispiel ohne Anmeldung</div>
               <h2 class="s2m-card__title">Drei Auszüge nach Anmeldung kostenlos konvertieren.</h2>
             </div>
             <button id="btn-load-sample" class="s2m-btn s2m-btn--secondary s2m-btn--sm" type="button">
@@ -215,7 +223,7 @@
               <input type="file" id="landing-file-input" class="hidden-input" accept=".pdf,.csv" multiple>
             </div>
 
-            <p class="s2m-format-help">Nur Konto- und Karten­auszüge, keine Rechnungen. Die Verarbeitung erfolgt auf unserem Server. Ergebnisse bleiben bis zu 10 Minuten im Arbeitsspeicher.</p>
+            <p class="s2m-format-help">Nur Konto- und Kartenauszüge mit lesbarem Text, keine Rechnungen oder Bildscans. Wenn Sie angemeldet sind, startet die Dateiauswahl die Übertragung an unseren Server in Nürnberg. Ergebnisse bleiben bis zu zehn Minuten im Arbeitsspeicher.</p>
             <div class="s2m-result-tools hidden" id="pending-upload">
               <button type="button" class="s2m-btn s2m-btn--primary s2m-btn--sm" id="resume-upload">Auszug konvertieren</button>
               <button type="button" class="s2m-btn s2m-btn--secondary s2m-btn--sm" id="cancel-upload">Auswahl verwerfen</button>
@@ -233,9 +241,9 @@
               <div id="demo-warnings" class="s2m-alert s2m-alert--warning hidden" role="alert"></div>
               <div class="s2m-result">
                 <div class="s2m-result__stats">
-                  <span id="demo-recon-badge" class="s2m-badge s2m-badge--success"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg><span id="demo-recon-text">Exportdatei erstellt</span></span>
-                  <span><strong id="demo-count">25</strong> Buchungen</span>
-                  <span>Summe <strong id="demo-sum" class="s2m-num">−7.476,21 €</strong></span>
+                  <span id="demo-recon-badge" class="s2m-badge s2m-badge--success"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg><span id="demo-recon-text">Kein Saldenabgleich</span></span>
+                  <span><strong id="demo-count">0</strong> Buchungen</span>
+                  <span>Summe <strong id="demo-sum" class="s2m-num">0,00 €</strong></span>
                 </div>
                 <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
                   <select id="demo-result-format-select" aria-label="Exportformat wechseln" style="height:36px;padding:0 10px;border-radius:var(--radius-sm);border:1px solid var(--border-control);background:var(--paper-raised);font:600 13px/20px var(--font-sans);">
@@ -263,7 +271,7 @@
 
         <div class="s2m-note">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.8v.1"/></svg>
-          <span>Auszüge werden nur im Arbeitsspeicher verarbeitet und nicht dauerhaft gespeichert. Statement2Muster verbindet sich nicht mit Bankkonten, fragt nie nach Passwörtern oder PINs und führt keine Finanztransaktionen aus.</span>
+          <span>Auszugsinhalte werden auf dem Server nicht dauerhaft gespeichert. Statement2Muster greift nicht auf Bankkonten zu, fragt keine PINs ab und führt keine Zahlungen aus. <a href="/datenschutz">Details zur Datenverarbeitung</a></span>
         </div>
         <div class="s2m-stores" style="margin-top:24px;align-items:center">
           <span class="s2m-muted" style="font-size:14px;margin-right:4px">Auch als Browser-Erweiterung:</span>
@@ -277,7 +285,7 @@
     <section class="s2m-formats-band" aria-label="Exportformate">
       <span class="s2m-eyebrow" style="color:var(--ink-muted)">Exportformate für Ihre Buchhaltungssoftware</span>
       <ul class="s2m-formats">
-        <li>DATEV</li><li>BMD NTCS</li><li>RZL</li><li>Addison</li><li>Agenda</li><li>Lexware</li><li>sevDesk</li>
+        <li>DATEV EXTF</li><li>BMD Bankauszug · 22 Spalten</li><li>BMD NTCS · 8 Spalten</li>
       </ul>
     </section>
 
@@ -316,7 +324,7 @@
           <!-- Anti-Mix -->
           <article class="s2m-feature">
             <div class="s2m-panel s2m-panel--sky">
-              <div class="s2m-scene" role="img" aria-label="Zwei verschiedene Konten im Stapel, der gemeinsame Export wird gestoppt">
+              <div class="s2m-scene s2m-scene--accounts" role="img" aria-label="Zwei verschiedene Konten im Stapel, der gemeinsame Export wird gestoppt">
                 <div class="s2m-float" style="left:7%;top:10%;width:42%">
                   <div class="s2m-float__title">Sparkasse</div>
                   <div class="s2m-row"><span>IBAN</span><span class="s2m-num">DE89…4411</span></div>
@@ -342,14 +350,14 @@
           <!-- Doppelbuchungen -->
           <article class="s2m-feature">
             <div class="s2m-panel s2m-panel--clay">
-              <div class="s2m-scene" role="img" aria-label="Dieselbe Buchung erscheint in zwei Monatsauszügen und wird markiert">
-                <div class="s2m-float" style="left:7%;top:8%;width:60%">
+              <div class="s2m-scene s2m-scene--duplicate" role="img" aria-label="Dieselbe Buchung erscheint in zwei Monatsauszügen und wird markiert">
+                <div class="s2m-float">
                   <div class="s2m-float__title">Auszug März <small>3 von 25</small></div>
                   <div class="s2m-row"><span>28.03. Miete Büro</span><span class="s2m-num">−1.250,00</span></div>
                   <div class="s2m-row s2m-row--hit"><span>30.03. AWS EMEA</span><span class="s2m-num">−84,12</span></div>
                   <div class="s2m-row"><span>31.03. Kontoführung</span><span class="s2m-num">−9,90</span></div>
                 </div>
-                <div class="s2m-float" style="left:34%;top:46%;width:60%">
+                <div class="s2m-float">
                   <div class="s2m-float__title">Auszug April <small>1 von 31</small></div>
                   <div class="s2m-row s2m-row--hit"><span>30.03. AWS EMEA</span><span class="s2m-num">−84,12</span></div>
                   <div style="margin-top:8px"><span class="s2m-badge s2m-badge--warning"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.2l6.2 11H1.8z"/><path d="M8 6.5v3.2M8 11.4v.1" stroke-linecap="round"/></svg>mögliche Doppelbuchung</span></div>
@@ -358,7 +366,7 @@
             </div>
             <div class="s2m-feature__text">
               <h3 class="s2m-h3">Mögliche Doppelbuchungen</h3>
-              <p>Gleiche Buchungen können in zwei Monatsauszügen vorkommen. Statement2Muster zählt solche Treffer; die Buchungen bleiben zur Kontrolle erhalten.</p>
+              <p>Gleiche Buchungen können in zwei Monatsauszügen vorkommen. Statement2Muster zeigt mögliche Treffer an und behält die Buchungen zur Kontrolle bei.</p>
             </div>
           </article>
 
@@ -377,7 +385,7 @@
             </div>
             <div class="s2m-feature__text">
               <h3 class="s2m-h3">Stimmen die Salden?</h3>
-              <p>Sind Anfangs- und Endsaldo vorhanden, rechnet Statement2Muster nach: Anfangssaldo plus Buchungen gleich Endsaldo? Das Ergebnis lautet „stimmt“, „Abweichung“ oder „nicht prüfbar“.</p>
+              <p>Sind beide Salden vorhanden, vergleicht Statement2Muster den Anfangssaldo plus Buchungen mit dem Endsaldo. Das Ergebnis lautet „stimmt“, „Abweichung“ oder „nicht prüfbar“.</p>
             </div>
           </article>
 
@@ -466,7 +474,7 @@
           <div class="s2m-info">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="1.5"/><path d="M8 10.5V7.5a4 4 0 018 0v3"/></svg>
             <h3>Verarbeitung im Arbeitsspeicher</h3>
-            <p>Auszugsdateien werden weder auf Festplatten noch in Datenbanken gespeichert. Nach der Erstellung der CSV wird der Arbeitsspeicher freigegeben.</p>
+            <p>Auszüge werden im Arbeitsspeicher verarbeitet. Für erneute Downloads und Formatwechsel bleibt das Ergebnis dort bis zu zehn Minuten verfügbar. Kontodaten und technische Protokolle haben eigene Speicherfristen.</p>
           </div>
           <div class="s2m-info">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="4" y="4" width="16" height="7" rx="1.5"/><rect x="4" y="13" width="16" height="7" rx="1.5"/><path d="M8 7.5h.01M8 16.5h.01" stroke-linecap="round" stroke-width="2"/></svg>
@@ -499,9 +507,9 @@
         <div class="s2m-prices">
           <div class="s2m-price">
             <div class="s2m-price__name"><b>Free Trial</b><span>Zum unverbindlichen Testen</span></div>
-            <div class="s2m-price__amount"><b>0 €</b><span>für immer</span></div>
+            <div class="s2m-price__amount"><b>0 €</b><span>für drei Auszüge</span></div>
             <ul>
-              <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg><span>3 kostenlose Konvertierungen</span></li>
+              <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg><span>3 Auszüge nach Anmeldung</span></li>
               <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg><span>PDF- und CSV-Auszüge</span></li>
               <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg><span>Amex, Wise &amp; Bank-CSVs</span></li>
               <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg><span>Standard-Export DATEV &amp; BMD</span></li>
@@ -534,7 +542,7 @@
               <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg><span>Anti-Mix Guard (Mandantenschutz)</span></li>
               <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg><span>Hinweise auf mögliche Dubletten</span></li>
               <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg><span>Kontrolle von Datum und Beträgen</span></li>
-              <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg><span>Lokaler Verlauf für bis zu 15 Exporte</span></li>
+              <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg><span>Optionaler CSV-Verlauf in der Erweiterung</span></li>
               <li><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg><span>Prioritärer Support</span></li>
             </ul>
             <small class="s2m-activation">Freischaltung verzögert · manuelle Prüfung möglich</small>
@@ -571,6 +579,10 @@
           <h2 class="s2m-h2">Häufige Fragen</h2>
         </div>
         <div class="s2m-faq">
+          <div class="faq-item">
+            <button type="button" class="faq-question"><span>Mein Tarif ist nach der Zahlung noch nicht aktiv. Was kann ich tun?</span><span class="faq-arrow" aria-hidden="true"></span></button>
+            <div class="faq-answer"><p>Die Freischaltung kann sich verzögern. Melden Sie sich mit der bei Stripe verwendeten E-Mail-Adresse an. Zahlen Sie nicht erneut. Schreiben Sie an <a href="mailto:support@statement2muster.com">support@statement2muster.com</a> und senden Sie keine Auszüge, Anmeldecodes oder Zahlungsdaten.</p></div>
+          </div>
           <div class="faq-item">
             <button class="faq-question" type="button"><span>Wie sicher sind meine Bank- und Kreditkartendaten?</span><span class="faq-arrow" aria-hidden="true"></span></button>
             <div class="faq-answer"><p>Auszugsdateien werden während der Verarbeitung im Arbeitsspeicher unseres Servers in Nürnberg gehalten. Sie werden nicht dauerhaft als Datei oder in einer Datenbank gespeichert.</p></div>
@@ -643,7 +655,7 @@
         <a href="/amex-datev">American Express → DATEV</a>
         <a href="/wise-datev">Wise Multiwährung → DATEV</a>
         <a href="/paypal-datev">PayPal-Auszüge → DATEV</a>
-        <a href="/bmd-konverter">BMD NTCS &amp; RZL (Österreich)</a>
+        <a href="/bmd-konverter">Bankauszug &amp; BMD NTCS</a>
       </div>
       <div class="s2m-footer__col">
         <h4>Produkt</h4>
@@ -665,11 +677,11 @@
     </div>
     <div class="s2m-footer__bottom">
       <p>© 2026 Statement2Muster · Entwickelt in Österreich für den DACH-Raum. Alle Rechte vorbehalten. · <span class="crafted-by">Crafted by <a class="wm" href="https://makethis.si" target="_blank" rel="noopener" aria-label="MakeThis"><span class="wm-a" aria-hidden="true">MakeThis</span><span class="wm-b" aria-hidden="true">MakeThis</span><span class="wm-t">MakeThis</span></a></span></p>
-      <p>DATEV, BMD, Addison und Lexware sind eingetragene Markenzeichen der jeweiligen Rechteinhaber.</p>
+      <p>Alle genannten Marken gehören ihren jeweiligen Inhabern.</p>
     </div>
   </footer>
 
-  <script src="app.js?v=3.2"></script>
+  <script src="app.js?v=3.3"></script>
   <script src="makethis-glitch.js" defer></script>
 </body>
 </html>

@@ -271,7 +271,8 @@ async def test_chromium_real_extension_otp_retry_preview_history_and_second_acco
 
 
 @pytest.mark.asyncio
-async def test_mobile_web_otp_valuta_retry_without_reselect_and_logout(monkeypatch):
+@pytest.mark.parametrize("route", ["", "bmd-konverter.html"])
+async def test_mobile_web_otp_valuta_retry_without_reselect_and_logout(monkeypatch, route):
     from playwright.async_api import async_playwright, expect
     from test_browser_smoke import _attach_asgi_api_bridge, _serve_dir
 
@@ -287,7 +288,7 @@ async def test_mobile_web_otp_valuta_retry_without_reselect_and_logout(monkeypat
                 page = await browser.new_page(viewport={"width": 320, "height": 720})
                 page.set_default_timeout(12000)
                 await _attach_asgi_api_bridge(page, client, origin)
-                await page.goto(f"http://127.0.0.1:{port}/#demo")
+                await page.goto(f"http://127.0.0.1:{port}/{route}#demo")
                 await page.check('input[name="landing-export-format"][value="bmd_bankauszug"]')
                 await page.set_input_files("#landing-file-input", {
                     "name": "synthetic.pdf", "mimeType": "application/pdf", "buffer": statement,

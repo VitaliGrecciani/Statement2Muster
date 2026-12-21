@@ -3,26 +3,25 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Bank- & Kreditkartenauszüge in BMD NTCS & RZL konvertieren • Statement2Muster Österreich</title>
-  <meta name="description" content="Kreditkarten- und Bankauszüge für österreichische Steuerkanzleien in BMD NTCS, BMD 5.5 und RZL importieren. In-Memory, DSGVO-konform nach österr. Recht.">
-  <meta name="keywords" content="BMD NTCS Auszug importieren, BMD Kreditkartenimport, RZL Bankauszug importieren, Auszugskonverter Österreich, Amex BMD NTCS">
+  <title>Bankauszüge für BMD vorbereiten · 22 oder 8 Spalten • Statement2Muster</title>
+  <meta name="description" content="PDF- und CSV-Auszüge für BMD vorbereiten. Wählen Sie BMD Bankauszug mit 22 Spalten oder BMD NTCS mit 8 Spalten und prüfen Sie die Buchungen vor dem Import.">
   <link rel="canonical" href="https://www.statement2muster.com/bmd-konverter">
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
   <meta name="google-site-verification" content="google4071b0a280233f13">
 
-  <!-- OpenGraph -->
-  <meta property="og:locale" content="de_AT">
-  <meta property="og:type" content="article">
-  <meta property="og:title" content="Bank- & Kreditkartenauszüge für BMD NTCS & RZL konvertieren • Statement2Muster">
-  <meta property="og:description" content="Auszüge von Amex, Wise & Banken direkt für BMD NTCS und RZL aufbereiten. Entwickelt in Österreich für österr. Steuerkanzleien.">
+  <!-- OpenGraph / Social Sharing -->
+  <meta property="og:locale" content="de_DE">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Bankauszüge für BMD vorbereiten · 22 oder 8 Spalten • Statement2Muster">
+  <meta property="og:description" content="PDF- und CSV-Auszüge für BMD vorbereiten. Wählen Sie BMD Bankauszug mit 22 Spalten oder BMD NTCS mit 8 Spalten und prüfen Sie die Buchungen vor dem Import.">
   <meta property="og:url" content="https://www.statement2muster.com/bmd-konverter">
-  <meta property="og:site_name" content="Statement2Muster Österreich">
+  <meta property="og:site_name" content="Statement2Muster DACH">
   <meta property="og:image" content="https://www.statement2muster.com/apple-touch-icon.png">
 
-  <!-- Twitter -->
+  <!-- Twitter Cards -->
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Auszüge für BMD NTCS & RZL konvertieren • Statement2Muster">
-  <meta name="twitter:description" content="Kreditkarten- und Bankauszüge für österreichische Steuerberater in BMD NTCS einlesen.">
+  <meta name="twitter:title" content="Bankauszüge für BMD vorbereiten · 22 oder 8 Spalten • Statement2Muster">
+  <meta name="twitter:description" content="PDF- und CSV-Auszüge für BMD vorbereiten. Wählen Sie BMD Bankauszug mit 22 Spalten oder BMD NTCS mit 8 Spalten und prüfen Sie die Buchungen vor dem Import.">
   <meta name="twitter:image" content="https://www.statement2muster.com/apple-touch-icon.png">
 
   <!-- Favicons -->
@@ -31,9 +30,14 @@
   <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png?v=2">
   <link rel="shortcut icon" href="favicon.ico?v=2">
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=2">
-  <link rel="stylesheet" href="styles.css?v=3.0">
+  <meta name="theme-color" content="#f7f5f0" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#121a1c" media="(prefers-color-scheme: dark)">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=3.2">
+  <link rel="stylesheet" href="makethis.css">
 
-  <!-- Schema.org JSON-LD -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -41,16 +45,17 @@
       {
         "@type": "WebApplication",
         "@id": "https://www.statement2muster.com/bmd-konverter#software",
-        "name": "Statement2Muster BMD NTCS Konverter",
+        "name": "Bankauszüge für BMD vorbereiten · 22 oder 8 Spalten • Statement2Muster",
+        "alternateName": "Statement2Muster Prüf- und Importassistent",
         "url": "https://www.statement2muster.com/bmd-konverter",
         "applicationCategory": "BusinessApplication",
-        "operatingSystem": "Web, Chrome, Edge, Firefox",
-        "description": "Konvertiert Kreditkarten- und Bankauszüge für österreichische Kanzleien und Unternehmen in BMD NTCS und RZL kompatible Importdateien.",
+        "operatingSystem": "Web, Google Chrome, Microsoft Edge, Mozilla Firefox",
+        "description": "PDF- und CSV-Auszüge für BMD vorbereiten. Wählen Sie BMD Bankauszug mit 22 Spalten oder BMD NTCS mit 8 Spalten und prüfen Sie die Buchungen vor dem Import.",
         "offers": {
           "@type": "Offer",
           "price": "0",
           "priceCurrency": "EUR",
-          "description": "3 kostenlose Konvertierungen ohne Registrierung"
+          "description": "3 kostenlose Konvertierungen nach Anmeldung"
         },
         "publisher": {
           "@type": "Organization",
@@ -64,18 +69,42 @@
         "mainEntity": [
           {
             "@type": "Question",
-            "name": "Unterstützt Statement2Muster BMD NTCS und das klassische BMD 5.5?",
+            "name": "Warum fehlt die Spalte „Transaction Booking Date“?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Ja. Das ausgegebene Standard-Muster kann direkt über den Standard-Buchungsimport von BMD NTCS sowie in RZL eingelesen werden."
+              "text": "Wählen Sie „BMD Bankauszug · 22 Spalten“. Das eigenständige BMD-NTCS-Profil mit acht Spalten nutzt eine andere Struktur. Das Format lässt sich in der Vorschau umstellen."
             }
           },
           {
             "@type": "Question",
-            "name": "Ist das Tool nach österreichischem Recht (DSGVO / DSG) zulässig?",
+            "name": "Wann ist ein Saldenabgleich möglich?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Ja, Statement2Muster wurde in Österreich entwickelt und arbeitet rein In-Memory. Es werden keine Mandantendaten gespeichert, und ein DSGVO-konformer AVV-Vertrag (Art. 28 DSGVO) steht direkt online zur Verfügung."
+              "text": "Der Auszug muss einen Anfangs- und einen Endsaldo enthalten. Fehlen diese Angaben, prüfen Sie die Summe selbst. Bei einer erkannten Abweichung bleibt der Export gesperrt."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Kann ich den Konverter ohne Konto ausprobieren?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Ja. Mit „Muster-Auszug laden“ sehen Sie 14 Beispielbuchungen ohne Anmeldung. Für eigene Auszüge melden Sie sich an. Die ersten drei Auszüge sind kostenlos."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Wo werden eigene Auszüge verarbeitet?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Die Online-Verarbeitung erfolgt im Arbeitsspeicher auf einem Server in Nürnberg. Das Ergebnis ist bis zu zehn Minuten verfügbar. Kontoinformationen und technische Protokolle haben eigene Speicherfristen."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Was mache ich, wenn mein Tarif nach der Zahlung nicht aktiv ist?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Die Freischaltung kann sich verzögern. Melden Sie sich mit der bei Stripe verwendeten E-Mail-Adresse an. Zahlen Sie nicht erneut. Kontaktieren Sie support@statement2muster.com ohne Auszüge, Anmeldecodes oder Zahlungsdaten."
             }
           }
         ]
@@ -84,191 +113,310 @@
   }
   </script>
 </head>
-<body>
-
+<body class="s2m-guide">
   <!-- Navigation -->
-  <header class="navbar-wrapper">
-    <nav class="navbar glass-card">
-      <div class="nav-brand">
-        <img src="logo_s2m.svg" alt="" width="32" height="32" class="brand-logo">
-        <a href="/" style="text-decoration:none; color:inherit;" class="brand-text">
-          <div class="brand-title-row">
-            <span class="brand-title">Statement<span class="brand-accent">2</span>Muster</span>
-            <span class="badge-tag">Österreich</span>
-          </div>
-        </a>
+  <header class="s2m-nav-wrap">
+    <nav class="s2m-nav" aria-label="Hauptnavigation">
+      <a class="s2m-nav__brand" href="/">
+        <img src="logo_s2m.svg" alt="" width="32" height="32">
+        <span class="s2m-nav__name">Statement<span>2</span>Muster</span>
+        <span class="s2m-nav__region">DACH</span>
+      </a>
+      <div class="s2m-nav__links">
+        <a href="/">Startseite</a>
+        <a href="#anleitung">Anleitung</a>
+        <a href="/#security">Datenschutz</a>
+        <a href="/#pricing">Preise</a>
+        <a href="#faq">FAQ</a>
       </div>
-
-      <div class="nav-links">
-        <a href="/" class="nav-link">Startseite</a>
-        <a href="#demo" class="nav-link">Live-Konverter</a>
-        <a href="#anleitung" class="nav-link">Anleitung</a>
-        <a href="#vorteile" class="nav-link">Vorteile</a>
-        <a href="#faq" class="nav-link">FAQ</a>
-      </div>
-
-      <div class="nav-actions">
-        <a href="https://chromewebstore.google.com/detail/nfnmkejcoefalpgpebiebakopdgkiapo" target="_blank" rel="noopener" class="btn-store-nav">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:2px;"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
-          Extension
-        </a>
-        <a href="#demo" class="btn-primary-nav">Jetzt kostenlos testen</a>
+      <div class="s2m-nav__actions">
+        <button id="btn-open-login" class="s2m-btn s2m-btn--ghost s2m-btn--sm" type="button">Anmelden</button>
+        <a href="#demo" class="s2m-btn s2m-btn--primary s2m-btn--sm">Gratis testen</a>
       </div>
     </nav>
   </header>
 
-  <!-- Hero Section -->
-  <main class="hero-section">
-    <div class="hero-container">
-      <div class="hero-badge-row">
-        <span class="hero-pill">
-          <span class="pill-dot"></span>
-          Entwickelt in Österreich für BMD NTCS & RZL Kanzleien
-        </span>
+  <main>
+    <!-- Hero -->
+    <section class="s2m-hero">
+      <div class="s2m-container s2m-hero__grid">
+        <div class="s2m-hero__copy">
+          <span class="s2m-eyebrow">BMD · Österreich</span>
+          <h1 class="s2m-h1">Das passende Format für <em>BMD</em> wählen.</h1>
+          <p class="s2m-lead">Erwartet Ihr Importprofil „Transaction Booking Date“ als erste Spalte? Wählen Sie BMD Bankauszug mit 22 Spalten. Für ein bestehendes Profil mit acht Spalten steht BMD NTCS separat bereit.</p>
+          <div class="s2m-hero__actions">
+            <a href="#demo" class="s2m-btn s2m-btn--primary s2m-btn--lg">3 Auszüge gratis testen</a>
+            <a href="#anleitung" class="s2m-btn s2m-btn--secondary s2m-btn--lg">Zur Anleitung</a>
+          </div>
+          <ul class="s2m-trust">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="1.5"/><path d="M4 9h16M4 14.5h16M10 3.5v17"/></svg>DATEV EXTF &amp; BMD</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="1.5"/><path d="M8 10.5V7.5a4 4 0 018 0v3"/></svg>Auszüge im Arbeitsspeicher</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="4" y="4" width="16" height="7" rx="1.5"/><rect x="4" y="13" width="16" height="7" rx="1.5"/><path d="M8 7.5h.01M8 16.5h.01" stroke-linecap="round" stroke-width="2"/></svg>Server in Nürnberg</li>
+          </ul>
+        </div>
+
+        <div class="s2m-panel s2m-panel--sand">
+          <div class="s2m-scene s2m-scene--lg" role="group" aria-label="Beispiel mit Musterdaten">
+            <div class="s2m-chip"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 1.8h6l3 3v9.4h-9z"/><path d="M9.5 1.8v3h3M5.5 8.5h5M5.5 11h5"/></svg>bankauszug.csv</div>
+            <div class="s2m-float">
+              <div class="s2m-float__title">BMD Bankauszug<small>Beispiel</small></div>
+              <div class="s2m-row"><span>Spalten</span><span class="s2m-num">22</span></div>
+              <div class="s2m-row"><span>Trennzeichen</span><span class="s2m-num">Semikolon</span></div>
+              <div class="s2m-row s2m-row--total"><span>Zeichensatz</span><span class="s2m-num">UTF-8 BOM</span></div>
+            </div>
+            <div class="s2m-chip s2m-chip--success"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg>Transaction Booking Date</div>
+          </div>
+        </div>
       </div>
+    </section>
 
-      <h1 class="hero-title">
-        Bank- & Kreditkartenauszüge in 3 Sekunden <span class="gradient-text">BMD-fertig</span> konvertieren.
-      </h1>
-
-      <p class="hero-subtitle">
-        Die spezialisierte Lösung für österreichische Steuerberater, Wirtschaftsprüfer und Buchhalter. 
-        Kreditkarten (Amex, Visa, Mastercard) und moderne Banken (Wise, Revolut) nahtlos in BMD NTCS einlesen.
-      </p>
-
-      <!-- Store Badges -->
-      <div class="hero-store-buttons">
-        <a href="https://chromewebstore.google.com/detail/nfnmkejcoefalpgpebiebakopdgkiapo" target="_blank" rel="noopener" class="store-badge-btn chrome-btn" title="Statement2Muster im Chrome Web Store">
-          <img class="store-btn-svg" src="icons/browser-chrome.svg" alt="" width="24" height="24">
-          <div class="store-btn-text">
-            <span class="store-btn-sub">Kostenlos im</span>
-            <span class="store-btn-name">Chrome Web Store & Edge</span>
-          </div>
-        </a>
-
-        <a href="https://addons.mozilla.org/ru/firefox/addon/statement2master-dach/" target="_blank" rel="noopener" class="store-badge-btn firefox-btn" title="Statement2Muster für Mozilla Firefox">
-          <img class="store-btn-svg" src="icons/browser-firefox.svg" alt="" width="24" height="24">
-          <div class="store-btn-text">
-            <span class="store-btn-sub">Kostenlos für</span>
-            <span class="store-btn-name">Firefox Add-ons</span>
-          </div>
-        </a>
-      </div>
-
-      <div class="hero-trust-badges">
-        <div class="trust-item"><span class="trust-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="4" y="3.5" width="16" height="17" rx="1.5"/><path d="M4 9h16M4 14.5h16M10 3.5v17"/></svg></span><span>BMD NTCS & RZL (Wien, Graz, Linz)</span></div>
-        <div class="trust-item"><span class="trust-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v16M7 20h10M5 7h14M5 7l-2.5 6a3 3 0 005 0zM19 7l-2.5 6a3 3 0 005 0z"/></svg></span><span>Konform nach österr. DSGVO & ECG</span></div>
-        <div class="trust-item"><span class="trust-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="1.5"/><path d="M8 10.5V7.5a4 4 0 018 0v3"/></svg></span><span>100% In-Memory (Keine Datenspeicherung)</span></div>
-      </div>
-
-      <!-- Live Converter Box -->
-      <section id="demo" class="demo-wrapper">
-        <div class="demo-card glass-card">
-          <div class="demo-header">
-            <div class="demo-header-title">
-              <span class="demo-badge">Sofort-Test</span>
-              <h3>Auszug hochladen (PDF oder CSV)</h3>
+    <!-- Live demo -->
+    <section id="demo" class="s2m-section s2m-section--sunk s2m-section--tight">
+      <div class="s2m-demo">
+        <div class="s2m-card">
+          <div class="s2m-card__head">
+            <div>
+              <div class="s2m-eyebrow">Beispiel ohne Anmeldung</div>
+              <h2 class="s2m-card__title">Drei Auszüge nach Anmeldung kostenlos konvertieren.</h2>
             </div>
-            <div class="demo-sample-cta">
-              <button id="btn-load-sample" class="btn-sample">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/></svg>
-                <span>Muster-Auszug testen</span>
-              </button>
-            </div>
+            <button id="btn-load-sample" class="s2m-btn s2m-btn--secondary s2m-btn--sm" type="button">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 1.8h6l3 3v9.4h-9z"/><path d="M9.5 1.8v3h3M5.5 8.5h5M5.5 11h5"/></svg>
+              Muster-Auszug laden
+            </button>
           </div>
 
-          <div id="landing-dropzone" class="landing-dropzone">
-            <div class="drop-icon-box">
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <div class="s2m-card__body">
+            <div class="s2m-account" id="account-status" role="status" aria-live="polite">
+              <span id="account-plan">Eigene Auszüge erfordern eine Anmeldung. Das Beispiel funktioniert ohne Konto.</span>
+              <button type="button" class="s2m-btn s2m-btn--secondary s2m-btn--sm" id="account-action">Anmelden</button>
+              <button type="button" class="s2m-btn s2m-btn--ghost s2m-btn--sm hidden" id="account-logout">Abmelden</button>
             </div>
-            <div class="drop-text-content">
-              <p class="drop-main-text">Kreditkarten- oder Bankauszug hier hineinziehen oder <span class="drop-highlight">Datei auswählen</span></p>
-              <p class="drop-sub-text">3 Auszüge kostenlos ohne Registrierung • Daten verlassen niemals Ihren Browser</p>
+            <div class="s2m-format-bar" aria-label="Zielformat auswählen">
+              <div class="s2m-format-bar__label">Zielformat für Ihre Buchhaltung</div>
+              <div class="s2m-format-pills">
+                <label class="s2m-format-pill">
+                  <input type="radio" name="landing-export-format" value="bmd_bankauszug" checked>
+                  <span>BMD Bankauszug · 22 Spalten</span>
+                </label>
+                <label class="s2m-format-pill">
+                  <input type="radio" name="landing-export-format" value="datev">
+                  <span>DATEV · EXTF</span>
+                </label>
+                <label class="s2m-format-pill">
+                  <input type="radio" name="landing-export-format" value="bmd_ntcs">
+                  <span>BMD NTCS · 8 Spalten</span>
+                </label>
+              </div>
+              <small class="s2m-format-help">Für die BMD-Bankauszugsverbuchung mit „Transaction Booking Date“ wählen Sie 22 Spalten. Sie können das Format auch nach der Vorschau kostenlos wechseln.</small>
+              <label class="s2m-valuta-opt" for="landing-valuta-as-booking">
+                <input type="checkbox" id="landing-valuta-as-booking">
+                <span>Bei Erste-Auszügen ohne Buchungstag das Valutadatum als Buchungsdatum übernehmen</span>
+              </label>
             </div>
-            <input type="file" id="landing-file-input" accept=".pdf,.csv" style="display:none;">
-          </div>
 
-          <div id="demo-status" class="demo-status-row hidden">
-            <div class="spinner"></div>
-            <span id="demo-status-text">Analysiere Auszug für BMD...</span>
-          </div>
+            <div id="landing-dropzone" class="s2m-dropzone" role="button" tabindex="0" aria-label="PDF- oder CSV-Auszug auswählen">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5"/><path d="M4 14v5h16v-5"/></svg>
+              <strong>PDF- oder CSV-Auszug hierher ziehen oder <u>durchsuchen</u></strong>
+              <small>Erste Bank, Sparkasse, Visa Gold, Amex PDF, Wise CSV, VR Bank u. v. m.</small>
+              <input type="file" id="landing-file-input" class="hidden-input" accept=".pdf,.csv" multiple>
+            </div>
 
-          <div id="demo-result" class="demo-result-box hidden">
-            <div class="demo-result-meta">
-              <div><span class="meta-label">Buchungen gefunden:</span> <strong id="demo-count">0</strong></div>
-              <div><span class="meta-label">Gesamtsumme:</span> <strong id="demo-sum">0,00 €</strong></div>
+            <p class="s2m-format-help">Nur Konto- und Kartenauszüge mit lesbarem Text, keine Rechnungen oder Bildscans. Wenn Sie angemeldet sind, startet die Dateiauswahl die Übertragung an unseren Server in Nürnberg. Ergebnisse bleiben bis zu zehn Minuten im Arbeitsspeicher.</p>
+            <div class="s2m-result-tools hidden" id="pending-upload">
+              <button type="button" class="s2m-btn s2m-btn--primary s2m-btn--sm" id="resume-upload">Auszug konvertieren</button>
+              <button type="button" class="s2m-btn s2m-btn--secondary s2m-btn--sm" id="cancel-upload">Auswahl verwerfen</button>
             </div>
-            <div class="demo-table-container">
-              <table class="demo-table">
-                <thead>
-                  <tr>
-                    <th>Datum</th>
-                    <th>Buchungstext</th>
-                    <th>Betrag</th>
-                    <th>Währung</th>
-                  </tr>
-                </thead>
-                <tbody id="demo-table-body"></tbody>
-              </table>
+            <div id="demo-status" class="s2m-status hidden" role="status" aria-live="polite">
+              <span class="s2m-spinner" aria-hidden="true"></span>
+              <span id="demo-status-text">Analysiere Auszug im Arbeitsspeicher …</span>
             </div>
-            <div class="demo-download-row">
-              <button id="btn-download-demo-csv" class="btn-demo-download">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                <span>BMD & DATEV CSV herunterladen</span>
-              </button>
+
+            <div id="demo-result" class="s2m-result-wrap hidden">
+              <div class="s2m-result-tools">
+                <button type="button" class="s2m-btn s2m-btn--secondary s2m-btn--sm hidden" id="retry-valuta">Valutadatum übernehmen und erneut prüfen</button>
+                <button type="button" class="s2m-btn s2m-btn--secondary s2m-btn--sm" id="clear-result">Auszug schließen</button>
+              </div>
+              <div id="demo-warnings" class="s2m-alert s2m-alert--warning hidden" role="alert"></div>
+              <div class="s2m-result">
+                <div class="s2m-result__stats">
+                  <span id="demo-recon-badge" class="s2m-badge s2m-badge--success"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg><span id="demo-recon-text">Kein Saldenabgleich</span></span>
+                  <span><strong id="demo-count">0</strong> Buchungen</span>
+                  <span>Summe <strong id="demo-sum" class="s2m-num">0,00 €</strong></span>
+                </div>
+                <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+                  <select id="demo-result-format-select" aria-label="Exportformat wechseln" style="height:36px;padding:0 10px;border-radius:var(--radius-sm);border:1px solid var(--border-control);background:var(--paper-raised);font:600 13px/20px var(--font-sans);">
+                    <option value="bmd_bankauszug" selected>BMD Bankauszug · 22 Spalten</option>
+                    <option value="datev">DATEV · EXTF</option>
+                    <option value="bmd_ntcs">BMD NTCS — 8-Spalten-Profil</option>
+                  </select>
+                  <button id="btn-download-demo-csv" class="s2m-btn s2m-btn--primary s2m-btn--sm" type="button">
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v8M4.5 7L8 10.5 11.5 7"/><path d="M2.5 11v2.5h11V11"/></svg>
+                    <span id="btn-download-demo-text">BMD Bankauszug (22 Sp.) laden</span>
+                  </button>
+                </div>
+              </div>
+              <div class="s2m-table-wrap">
+                <table class="s2m-table">
+                  <thead>
+                    <tr><th scope="col">Datum</th><th scope="col">Buchungstext</th><th scope="col" class="is-amount">Betrag</th></tr>
+                  </thead>
+                  <tbody id="demo-table-body"></tbody>
+                </table>
+              </div>
             </div>
           </div>
         </div>
-      </section>
-    </div>
+
+        <div class="s2m-note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.8v.1"/></svg>
+          <span>Auszugsinhalte werden auf dem Server nicht dauerhaft gespeichert. Statement2Muster greift nicht auf Bankkonten zu, fragt keine PINs ab und führt keine Zahlungen aus. <a href="/datenschutz">Details zur Datenverarbeitung</a></span>
+        </div>
+        <div class="s2m-stores" style="margin-top:24px;align-items:center">
+          <span class="s2m-muted" style="font-size:14px;margin-right:4px">Auch als Browser-Erweiterung:</span>
+          <a class="s2m-store" href="https://chromewebstore.google.com/detail/nfnmkejcoefalpgpebiebakopdgkiapo" target="_blank" rel="noopener" title="Statement2Muster im Chrome Web Store (auch für Microsoft Edge)"><img src="icons/browser-chrome.svg" alt="" width="24" height="24"><span><small>Kostenlos im</small><b>Chrome Web Store &amp; Edge</b></span></a>
+          <a class="s2m-store" href="https://addons.mozilla.org/de/firefox/addon/statement2master-dach/" target="_blank" rel="noopener" title="Statement2Muster für Mozilla Firefox"><img src="icons/browser-firefox.svg" alt="" width="24" height="24"><span><small>Kostenlos für</small><b>Firefox Add-ons</b></span></a>
+        </div>
+      </div>
+    </section>
+
+    <section id="anleitung" class="s2m-section">
+      <div class="s2m-container">
+        <div class="s2m-section-head">
+          <span class="s2m-eyebrow">Anleitung</span>
+          <h2 class="s2m-h2">Vom Auszug zur passenden CSV</h2>
+        </div>
+        <div class="s2m-info-grid" id="vorteile">
+          <div class="s2m-info">
+            <span class="s2m-eyebrow">Schritt 01</span>
+            <h3>Importprofil vergleichen</h3>
+            <p>Prüfen Sie in der Buchhaltungssoftware die erwarteten Spalten. BMD Bankauszug hat 22 Spalten und beginnt mit „Transaction Booking Date“. BMD NTCS hat acht Spalten.</p>
+          </div>
+          <div class="s2m-info">
+            <span class="s2m-eyebrow">Schritt 02</span>
+            <h3>Datum kontrollieren</h3>
+            <p>Fehlt in einem Erste-Auszug der Buchungstag, können Sie die Übernahme des Valutadatums bestätigen. Bei Erste Visa gilt die Spalte „Buchung“. Das Datum kann vom Online-Export abweichen.</p>
+          </div>
+          <div class="s2m-info">
+            <span class="s2m-eyebrow">Schritt 03</span>
+            <h3>CSV testen</h3>
+            <p>Vergleichen Sie Anzahl und Summe der Buchungen mit der Vorlage. Prüfen Sie die Spaltenzuordnung zunächst im Testmandanten, bevor Sie echte Buchungen übernehmen.</p>
+          </div>
+        </div>
+        <a class="s2m-btn s2m-btn--secondary" href="#demo">Zum Konverter</a>
+      </div>
+    </section>
+
+    <section id="faq" class="s2m-section s2m-section--sunk">
+      <div class="s2m-container">
+        <div class="s2m-section-head s2m-section-head--center">
+          <span class="s2m-eyebrow">Fragen und Antworten</span>
+          <h2 class="s2m-h2">Häufige Fragen</h2>
+        </div>
+        <div class="s2m-faq">
+          <div class="faq-item">
+            <button type="button" class="faq-question"><span>Warum fehlt die Spalte „Transaction Booking Date“?</span><span class="faq-arrow" aria-hidden="true"></span></button>
+            <div class="faq-answer"><p>Wählen Sie „BMD Bankauszug · 22 Spalten“. Das eigenständige BMD-NTCS-Profil mit acht Spalten nutzt eine andere Struktur. Das Format lässt sich in der Vorschau umstellen.</p></div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-question"><span>Wann ist ein Saldenabgleich möglich?</span><span class="faq-arrow" aria-hidden="true"></span></button>
+            <div class="faq-answer"><p>Der Auszug muss einen Anfangs- und einen Endsaldo enthalten. Fehlen diese Angaben, prüfen Sie die Summe selbst. Bei einer erkannten Abweichung bleibt der Export gesperrt.</p></div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-question"><span>Kann ich den Konverter ohne Konto ausprobieren?</span><span class="faq-arrow" aria-hidden="true"></span></button>
+            <div class="faq-answer"><p>Ja. Mit „Muster-Auszug laden“ sehen Sie 14 Beispielbuchungen ohne Anmeldung. Für eigene Auszüge melden Sie sich an. Die ersten drei Auszüge sind kostenlos.</p></div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-question"><span>Wo werden eigene Auszüge verarbeitet?</span><span class="faq-arrow" aria-hidden="true"></span></button>
+            <div class="faq-answer"><p>Die Online-Verarbeitung erfolgt im Arbeitsspeicher auf einem Server in Nürnberg. Das Ergebnis ist bis zu zehn Minuten verfügbar. Kontoinformationen und technische Protokolle haben eigene Speicherfristen.</p></div>
+          </div>
+          <div class="faq-item">
+            <button type="button" class="faq-question"><span>Was mache ich, wenn mein Tarif nach der Zahlung nicht aktiv ist?</span><span class="faq-arrow" aria-hidden="true"></span></button>
+            <div class="faq-answer"><p>Die Freischaltung kann sich verzögern. Melden Sie sich mit der bei Stripe verwendeten E-Mail-Adresse an. Zahlen Sie nicht erneut. Kontaktieren Sie support@statement2muster.com ohne Auszüge, Anmeldecodes oder Zahlungsdaten.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
-  <!-- Footer -->
-  <div id="landing-popover" class="landing-popover hidden"></div>
-  <footer class="footer-wrapper">
-    <div class="footer-container">
-      <div class="footer-top">
-        <div class="footer-brand">
-          <div class="brand-title-row" style="margin-bottom: 8px;">
-            <span class="brand-title" style="font-size: 19px;">Statement<span class="brand-accent">2</span>Muster</span>
-            <span class="badge-tag">DACH</span>
+  <!-- Account sign-in -->
+  <div id="auth-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="auth-heading">
+    <div class="modal-card">
+      <button id="btn-close-modal" class="btn-close-modal" type="button" aria-label="Schließen">✕</button>
+      <div class="modal-header">
+        <h3 id="auth-heading">Bei Statement<span class="brand-accent">2</span>Muster anmelden</h3>
+        <p>Wählen Sie einen Anmeldeweg. Für den E-Mail-Zugang erhalten Sie einen einmaligen Code.</p>
+      </div>
+      <div class="modal-body">
+        <div class="social-auth-stack" id="social-auth-stack" style="display:none">
+          <button type="button" id="btn-google-login" class="btn-social-auth"><svg viewBox="0 0 18 18" aria-hidden="true"><path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 01-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.8.54-1.84.86-3.04.86-2.34 0-4.33-1.58-5.04-3.71H.96v2.33A9 9 0 009 18z"/><path fill="#FBBC05" d="M3.96 10.71A5.41 5.41 0 013.68 9c0-.6.1-1.17.28-1.71V4.96H.96A9 9 0 000 9c0 1.45.35 2.83.96 4.04l3-2.33z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.59A9 9 0 009 0 9 9 0 00.96 4.96l3 2.33C4.67 5.16 6.66 3.58 9 3.58z"/></svg><span>Mit Google anmelden</span></button>
+          <button type="button" id="btn-linkedin-login" class="btn-social-auth"><svg viewBox="0 0 18 18" aria-hidden="true"><rect width="18" height="18" rx="2.5" fill="#0A66C2"/><path fill="#fff" d="M4.2 6.8h2.1v6.9H4.2zM5.25 3.4a1.22 1.22 0 110 2.44 1.22 1.22 0 010-2.44zM7.65 6.8h2v.95h.03c.28-.53.97-1.09 2-1.09 2.13 0 2.52 1.4 2.52 3.22v3.81h-2.1v-3.38c0-.8-.01-1.84-1.12-1.84-1.13 0-1.3.88-1.3 1.78v3.44h-2.1z"/></svg><span>Mit LinkedIn anmelden</span></button>
+          <button type="button" id="btn-facebook-login" class="btn-social-auth">Mit Facebook anmelden</button>
+        </div>
+        <div class="auth-divider" id="social-auth-divider" style="display:none"><span>oder mit E-Mail</span></div>
+        <form id="magic-link-form" class="auth-form">
+          <div class="input-group">
+            <label for="auth-email">E-Mail-Adresse</label>
+            <input type="email" id="auth-email" class="auth-input" placeholder="name@kanzlei.de" autocomplete="email" required>
           </div>
-          <p>Der zuverlässige DATEV & BMD Auszugskonverter für Deutschland, Österreich und die Schweiz.</p>
-        </div>
-
-        <div class="footer-links-col">
-          <h4>Lösungen & Banken</h4>
-          <a href="/amex-datev">American Express → DATEV</a>
-          <a href="/wise-datev">Wise Multiwährung → DATEV</a>
-          <a href="/paypal-datev">PayPal Auszüge → DATEV</a>
-          <a href="/bmd-konverter" aria-current="page">BMD NTCS & RZL (Österreich)</a>
-        </div>
-
-        <div class="footer-links-col">
-          <h4>Produkt</h4>
-          <a href="/#demo">Live-Konverter</a>
-          <a href="https://chromewebstore.google.com/detail/nfnmkejcoefalpgpebiebakopdgkiapo" target="_blank" rel="noopener">Chrome & Edge Extension</a>
-          <a href="https://addons.mozilla.org/ru/firefox/addon/statement2master-dach/" target="_blank" rel="noopener">Firefox Add-on</a>
-          <a href="/#pricing">Preise</a>
-        </div>
-
-        <div class="footer-links-col">
-          <h4>Sicherheit & Recht</h4>
-          <a href="/datenschutz" class="footer-link">Datenschutzerklärung (DSGVO)</a>
-          <a href="/widerruf" class="footer-link">Widerrufsbelehrung</a>
-          <a href="/avv" class="footer-link">AVV-Vertrag (Art. 28 DSGVO)</a>
-          <a href="/impressum" class="footer-link">Impressum (§ 5 ECG)</a>
-          <a href="/agb" class="footer-link">AGB</a>
-        </div>
+          <div class="input-group hidden" id="auth-code-group">
+            <label for="auth-code">Bestätigungscode</label>
+            <input id="auth-code" class="auth-input" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="6-stelliger Code">
+          </div>
+          <button type="submit" id="auth-submit" class="btn-submit-auth">Code per E-Mail senden</button>
+        </form>
+        <button type="button" class="s2m-btn s2m-btn--secondary s2m-btn--sm hidden" id="auth-edit-email">Andere E-Mail verwenden</button>
+        <p id="auth-status" role="status" aria-live="polite" class="auth-footnote"></p>
+        <p class="auth-footnote">Mit der Anmeldung akzeptieren Sie unsere <a href="/agb">AGB</a> und die <a href="/datenschutz">Datenschutzerklärung</a>.</p>
       </div>
+    </div>
+  </div>
 
-      <div class="footer-bottom">
-        <p>© 2026 Statement2Muster • Entwickelt in Österreich für den DACH-Raum. Alle Rechte vorbehalten.</p>
-        <p class="footer-disclaimer">BMD NTCS, BMD 5.5 und RZL sind eingetragene Markenzeichen der jeweiligen Rechteinhaber.</p>
+  <!-- Row detail for the demo table -->
+  <div id="landing-popover" class="landing-popover hidden" aria-hidden="true"></div>
+
+  <!-- Footer -->
+  <footer class="s2m-footer">
+    <div class="s2m-footer__top">
+      <div class="s2m-footer__brand">
+        <a class="s2m-nav__brand" href="/">
+          <img src="logo_s2m.svg" alt="" width="32" height="32">
+          <span class="s2m-nav__name">Statement<span>2</span>Muster</span>
+          <span class="s2m-nav__region">DACH</span>
+        </a>
+        <p>Bankauszüge prüfen und für DATEV oder BMD vorbereiten.</p>
       </div>
+      <div class="s2m-footer__col">
+        <h4>Lösungen &amp; Banken</h4>
+        <a href="/amex-datev">American Express → DATEV</a>
+        <a href="/wise-datev">Wise Multiwährung → DATEV</a>
+        <a href="/paypal-datev">PayPal-Auszüge → DATEV</a>
+        <a href="/bmd-konverter" aria-current="page">Bankauszug &amp; BMD NTCS</a>
+      </div>
+      <div class="s2m-footer__col">
+        <h4>Produkt</h4>
+        <a href="#demo">Auszug testen</a>
+        <a href="https://chromewebstore.google.com/detail/nfnmkejcoefalpgpebiebakopdgkiapo" target="_blank" rel="noopener">Chrome &amp; Edge Extension</a>
+        <a href="https://addons.mozilla.org/de/firefox/addon/statement2master-dach/" target="_blank" rel="noopener">Firefox Add-on</a>
+        <a href="/#features">Funktionen</a>
+        <a href="/#calculator">Ersparnis-Rechner</a>
+        <a href="/#pricing">Preise</a>
+      </div>
+      <div class="s2m-footer__col">
+        <h4>Sicherheit &amp; Recht</h4>
+        <a href="/datenschutz">Datenschutzerklärung (DSGVO)</a>
+        <a href="/widerruf">Widerrufsbelehrung (Refund Policy)</a>
+        <a href="/avv">AVV-Vertrag (Art. 28 DSGVO)</a>
+        <a href="/impressum">Impressum (§ 5 ECG / § 25 MedienG)</a>
+        <a href="/agb">Allgemeine Geschäftsbedingungen</a>
+      </div>
+    </div>
+    <div class="s2m-footer__bottom">
+      <p>© 2026 Statement2Muster · Entwickelt in Österreich für den DACH-Raum. Alle Rechte vorbehalten. · <span class="crafted-by">Crafted by <a class="wm" href="https://makethis.si" target="_blank" rel="noopener" aria-label="MakeThis"><span class="wm-a" aria-hidden="true">MakeThis</span><span class="wm-b" aria-hidden="true">MakeThis</span><span class="wm-t">MakeThis</span></a></span></p>
+      <p>Alle genannten Marken gehören ihren jeweiligen Inhabern.</p>
     </div>
   </footer>
 
-  <script src="app.js?v=3.0"></script>
+  <script src="app.js?v=3.3"></script>
+  <script src="makethis-glitch.js" defer></script>
 </body>
 </html>

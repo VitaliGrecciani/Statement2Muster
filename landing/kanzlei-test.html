@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#f8f6f1">
   <title>Kanzleitest | Statement2Muster</title>
   <meta name="description" content="Statement2Muster 30 Tage in Ihrer Kanzlei testen. Bis zu 20 Auszüge prüfen und für DATEV oder BMD vorbereiten.">
-  <link rel="canonical" href="https://www.statement2muster.com/kanzlei-test.html">
+  <link rel="canonical" href="https://www.statement2muster.com/kanzlei-test">
   <link rel="icon" href="/logo_s2m_micro.svg" type="image/svg+xml">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&display=swap">
   <style>
@@ -68,6 +68,9 @@
     .field[hidden], [hidden] { display:none !important; }
     .form-status { min-height:25px; margin:13px 0 0; color:var(--muted); font-size:14px; }
     .activate-form button { border:0; cursor:pointer; font:inherit; }
+    .activate-form .edit-invite { margin-top:12px; padding:8px 0; background:none; text-decoration:underline; text-underline-offset:4px; }
+    .activate-form, .activate-form .field, .activate-form input { min-width:0; }
+    .activate-form, .fine, .wrap a, .wrap h1, .wrap h2 { overflow-wrap:anywhere; }
     .activate-form button:disabled { cursor:wait; opacity:.65; }
     .closing { padding:72px 0 83px; text-align:center; }
     .closing h2 { max-width:650px; margin:0 auto 16px; font-size:clamp(31px,3vw,42px); line-height:1.14; letter-spacing:-.045em; }
@@ -136,10 +139,10 @@
         </div>
         <div class="steps">
           <div class="step"><small>Schritt 1</small><h3>Einladung aktivieren</h3><p>Geben Sie den Einladungscode und die eingeladene E-Mail-Adresse ein. Danach bestätigen Sie den Code aus Ihrer E-Mail.</p></div>
-          <div class="step"><small>Schritt 2</small><h3>Erweiterung öffnen</h3><p>Installieren Sie die Erweiterung für <a href="https://chromewebstore.google.com/detail/nfnmkejcoefalpgpebiebakopdgkiapo" target="_blank" rel="noopener">Chrome und Edge</a> oder das <a href="https://addons.mozilla.org/ru/firefox/addon/statement2master-dach/" target="_blank" rel="noopener">Firefox Add-on</a> und melden Sie sich mit derselben E-Mail-Adresse an.</p></div>
+          <div class="step"><small>Schritt 2</small><h3>Erweiterung öffnen</h3><p>Installieren Sie die Erweiterung für <a href="https://chromewebstore.google.com/detail/nfnmkejcoefalpgpebiebakopdgkiapo" target="_blank" rel="noopener">Chrome und Edge</a> oder das <a href="https://addons.mozilla.org/de/firefox/addon/statement2master-dach/" target="_blank" rel="noopener">Firefox Add-on</a> und melden Sie sich mit derselben E-Mail-Adresse an.</p></div>
           <div class="step"><small>Schritt 3</small><h3>Eigene Fälle prüfen</h3><p>Beginnen Sie mit einem unterstützten Auszug. Bei Fragen zu einem Format oder Prüfergebnis helfen wir Ihnen per E-Mail.</p></div>
         </div>
-        <p class="fine">Es zählen nur erfolgreich verarbeitete Auszüge. Nicht lesbare oder fehlgeschlagene Uploads verbrauchen kein Kontingent. Nach 30 Tagen oder 20 Auszügen endet der Kanzleitest. Eine Zahlung erfolgt nur, wenn Sie anschließend selbst einen Tarif buchen.</p>
+        <p class="fine">Es zählen nur erfolgreich verarbeitete Auszüge. Nicht lesbare oder fehlgeschlagene Uploads verbrauchen kein Kontingent. Der Test beginnt mit der ersten erfolgreichen Konvertierung und endet nach 30 Tagen oder nach 20 Auszügen, je nachdem, was zuerst eintritt. Eine Zahlung erfolgt nur, wenn Sie anschließend selbst einen Tarif buchen.</p>
       </div>
     </section>
     <section class="content" id="aktivieren">
@@ -155,12 +158,13 @@
             <input id="invite-email" type="email" autocomplete="email" required>
           </label>
           <label class="field" for="invite-code">Einladungscode
-            <input id="invite-code" type="text" autocomplete="off" spellcheck="false" required>
+            <input id="invite-code" type="text" minlength="24" maxlength="256" autocapitalize="off" autocomplete="off" spellcheck="false" required>
           </label>
           <label class="field" for="invite-otp" id="invite-otp-field" hidden>Bestätigungscode aus Ihrer E-Mail
             <input id="invite-otp" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6">
           </label>
           <button class="button" type="submit" id="invite-submit">Code per E-Mail senden</button>
+          <button type="button" class="edit-invite text-link" id="invite-edit" hidden>Angaben ändern oder neuen Code anfordern</button>
           <p id="invite-status" class="form-status" role="status" aria-live="polite"></p>
         </form>
       </div>
@@ -189,62 +193,108 @@
       const otpField = document.getElementById('invite-otp-field');
       const button = document.getElementById('invite-submit');
       const status = document.getElementById('invite-status');
+      const edit = document.getElementById('invite-edit');
       let stage = 'email';
+      let accessToken = null;
+
+      function restart() {
+        accessToken = null;
+        stage = 'email';
+        email.readOnly = code.readOnly = false;
+        otp.value = '';
+        otp.required = false;
+        otpField.hidden = edit.hidden = true;
+        button.textContent = 'Code per E-Mail senden';
+        edit.textContent = 'Angaben ändern oder neuen Code anfordern';
+        status.textContent = '';
+        email.focus();
+      }
+      edit.addEventListener('click', restart);
+
+      function post(path, body, token) {
+        const headers = { 'Content-Type': 'application/json' };
+        if (token) headers.Authorization = `Bearer ${token}`;
+        return fetch(api + path, {
+          method: 'POST', headers, body: JSON.stringify(body), signal: AbortSignal.timeout(20000)
+        });
+      }
 
       form.addEventListener('submit', async event => {
         event.preventDefault();
+        if (stage === 'done' || button.disabled) return;
         const address = email.value.trim().toLowerCase();
         const invitation = code.value.trim();
-        button.disabled = true;
+        if (invitation.length < 24 || invitation.length > 256) {
+          status.textContent = 'Bitte prüfen Sie den vollständigen Einladungscode.';
+          code.focus();
+          return;
+        }
+        button.disabled = edit.disabled = true;
+        email.readOnly = code.readOnly = otp.readOnly = true;
         status.style.color = '';
         status.textContent = 'Bitte warten…';
         try {
           if (stage === 'email') {
-            const response = await fetch(`${api}/api/v1/auth/request-code`, {
-              method: 'POST', headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ email: address })
-            });
+            const response = await post('/api/v1/auth/request-code', { email: address });
             if (!response.ok) throw new Error('Der Bestätigungscode konnte nicht gesendet werden. Bitte prüfen Sie die Adresse.');
-            email.readOnly = true;
-            code.readOnly = true;
-            otpField.hidden = false;
+            otpField.hidden = edit.hidden = false;
             otp.required = true;
             button.textContent = 'Einladung bestätigen';
             stage = 'confirm';
-            status.textContent = 'Der sechsstellige Code wurde an Ihre E-Mail-Adresse gesendet.';
+            status.textContent = 'Der sechsstellige Code wurde an Ihre E-Mail-Adresse gesendet. Er gilt zehn Minuten.';
             otp.focus();
             return;
           }
-          const verified = await fetch(`${api}/api/v1/auth/token`, {
-            method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email: address, code: otp.value.trim() })
-          });
-          if (!verified.ok) throw new Error('Der Bestätigungscode ist ungültig oder abgelaufen.');
-          const session = await verified.json();
-          const redeemed = await fetch(`${api}/api/v1/kanzlei/redeem`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session.access_token}` },
-            body: JSON.stringify({ invite_code: invitation })
-          });
+          if (stage === 'confirm') {
+            const verified = await post('/api/v1/auth/token', { email: address, code: otp.value.trim() });
+            if (!verified.ok) {
+              otp.value = '';
+              otp.focus();
+              throw new Error('Bitte prüfen Sie den Bestätigungscode oder fordern Sie einen neuen Code an.');
+            }
+            const session = await verified.json();
+            if (!session.access_token) {
+              restart();
+              throw new Error('Bitte melden Sie sich erneut an.');
+            }
+            // The one-time code has been consumed. A corrected invitation can use this in-memory session.
+            accessToken = session.access_token;
+            stage = 'verified';
+            otp.value = '';
+            otp.required = false;
+            otpField.hidden = true;
+            edit.textContent = 'E-Mail-Adresse ändern oder neuen Code anfordern';
+            button.textContent = 'Einladung aktivieren';
+          }
+          const redeemed = await post('/api/v1/kanzlei/redeem', { invite_code: invitation }, accessToken);
           if (!redeemed.ok) {
+            if (redeemed.status === 401) {
+              restart();
+              throw new Error('Die Sitzung ist abgelaufen. Bitte fordern Sie einen neuen Code an.');
+            }
             const details = await redeemed.json().catch(() => ({}));
+            code.focus();
             throw new Error(typeof details.detail === 'string' ? details.detail : 'Die Einladung konnte nicht aktiviert werden.');
           }
+          accessToken = null;
           stage = 'done';
           form.reset();
-          email.readOnly = true;
-          code.readOnly = true;
-          otpField.hidden = true;
-          button.hidden = true;
+          for (const field of form.querySelectorAll('.field, button')) field.hidden = true;
           status.style.color = '#266344';
           status.textContent = 'Ihr Kanzleitest ist aktiviert. Melden Sie sich jetzt in der Erweiterung mit derselben E-Mail-Adresse an.';
         } catch (error) {
           status.style.color = '#a3360c';
-          status.textContent = error.message || 'Die Aktivierung ist fehlgeschlagen.';
-        } finally { button.disabled = false; }
+          status.textContent = ['TimeoutError', 'TypeError'].includes(error.name)
+            ? 'Die Verbindung wurde unterbrochen. Prüfen Sie Ihren Zugang oder versuchen Sie es erneut.'
+            : error.message || 'Die Aktivierung ist fehlgeschlagen.';
+        } finally {
+          button.disabled = edit.disabled = false;
+          email.readOnly = stage !== 'email';
+          code.readOnly = stage === 'done';
+          otp.readOnly = false;
+        }
       });
     })();
   </script>
 </body>
 </html>
-

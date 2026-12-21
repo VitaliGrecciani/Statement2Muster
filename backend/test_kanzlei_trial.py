@@ -145,3 +145,59 @@ async def test_http_email_code_then_invitation_redemption():
         entitlements = await client.get("/api/v1/me/entitlements", headers={"Authorization": f"Bearer {token}"})
         assert entitlements.status_code == 200
         assert entitlements.json()["plan"] == "kanzlei_trial"
+
+
+@pytest.mark.asyncio
+async def test_invite_form_can_fix_address_or_invite_after_otp(monkeypatch):
+    from pathlib import Path
+    from playwright.async_api import async_playwright, expect
+    from app.core.config import settings
+    from test_browser_smoke import _attach_asgi_api_bridge, _serve_dir
+
+    monkeypatch.setattr(settings, "EMAIL_BACKEND", "memory")
+    email = f"firm-{uuid.uuid4().hex}@example.com"
+    invitation = "fixture-" + uuid.uuid4().hex
+    async with async_session_maker() as db:
+        db.add(KanzleiInvite(
+            code_hash=hashlib.sha256(invitation.encode()).hexdigest(),
+            email=email,
+            expires_at=datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(days=1),
+        ))
+        await db.commit()
+    server, port = _serve_dir(Path(__file__).resolve().parents[1] / "landing")
+    origin = "http://127.0.0.1:8000"
+    try:
+        async with AsyncClient(transport=ASGITransport(app=app), base_url=origin) as client, async_playwright() as pw:
+            browser = await pw.chromium.launch()
+            try:
+                page = await browser.new_page(viewport={"width": 320, "height": 720})
+                page.set_default_timeout(10000)
+                await _attach_asgi_api_bridge(page, client, origin)
+                posted = []
+                page.on("request", lambda r: posted.append(r.url) if r.method == "POST" else None)
+                await page.goto(f"http://127.0.0.1:{port}/kanzlei-test.html#aktivieren")
+                await page.fill("#invite-email", f"typo-{uuid.uuid4().hex}@example.com")
+                await page.fill("#invite-code", "wrong-" + uuid.uuid4().hex)
+                await page.click("#invite-submit")
+                await page.click("#invite-edit")
+                await expect(page.locator("#invite-otp")).to_be_hidden()
+                await page.fill("#invite-email", email)
+                await page.click("#invite-submit")
+                await expect(page.locator("#invite-otp")).to_be_visible()
+                await page.fill("#invite-otp", EmailDeliveryService.get_test_inbox()[-1]["code"])
+                await page.click("#invite-submit")
+                await expect(page.locator("#invite-status")).to_contain_text("Einladung nicht gefunden")
+                await expect(page.locator("#invite-otp")).to_be_hidden()
+                await page.fill("#invite-code", invitation)
+                await page.click("#invite-submit")
+                await expect(page.locator("#invite-status")).to_contain_text("ist aktiviert")
+                await expect(page.locator("#invite-submit")).to_be_hidden()
+                assert posted.count(origin + "/api/v1/auth/token") == 1
+                assert posted.count(origin + "/api/v1/kanzlei/redeem") == 2
+                assert await page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                assert not await page.evaluate("sessionStorage.length || localStorage.length")
+            finally:
+                await browser.close()
+    finally:
+        server.shutdown()
+        server.server_close()

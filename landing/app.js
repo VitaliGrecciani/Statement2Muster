@@ -833,18 +833,16 @@ const hoursSaved = document.getElementById('hours-saved');
 const moneySaved = document.getElementById('money-saved');
 
 if (calcSlider) {
-  calcSlider.addEventListener('input', () => {
-    const count = parseInt(calcSlider.value, 10);
-    sliderVal.textContent = `${count} Auszüge`;
-
-    // Calculation: ~20 mins (0.33 hours) manual work saved per statement
-    const hours = (count * 0.33).toFixed(1);
-    // Hourly rate avg 80€/h
+  function updateCalculator() {
+    const count = Number(calcSlider.value);
+    const hours = count * 19.5 / 60;
     const money = Math.round(hours * 80);
-
-    hoursSaved.textContent = `${hours.replace('.', ',')} Std.`;
+    sliderVal.textContent = `${count} Auszüge`;
+    hoursSaved.textContent = `${hours.toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} Std.`;
     moneySaved.textContent = `${money.toLocaleString('de-DE')} €`;
-  });
+  }
+  calcSlider.addEventListener('input', updateCalculator);
+  updateCalculator();
 }
 
 // ==========================================================================
@@ -891,12 +889,20 @@ if (billingToggle) {
 // 4. FAQ Accordion
 // ==========================================================================
 
-document.querySelectorAll('.faq-question').forEach(btn => {
+const faqButtons = document.querySelectorAll('.faq-question');
+faqButtons.forEach((btn, index) => {
+  const panel = btn.parentElement.querySelector('.faq-answer');
+  if (!panel) return;
+  if (!panel.id) panel.id = `faq-answer-${index + 1}`;
+  btn.setAttribute('aria-controls', panel.id);
+  btn.setAttribute('aria-expanded', String(btn.parentElement.classList.contains('active')));
   btn.addEventListener('click', () => {
-    const item = btn.parentElement;
-    const isActive = item.classList.contains('active');
-    document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('active'));
-    if (!isActive) item.classList.add('active');
+    const willOpen = !btn.parentElement.classList.contains('active');
+    faqButtons.forEach(other => {
+      const open = other === btn && willOpen;
+      other.parentElement.classList.toggle('active', open);
+      other.setAttribute('aria-expanded', String(open));
+    });
   });
 });
 
