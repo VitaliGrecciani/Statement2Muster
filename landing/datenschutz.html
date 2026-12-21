@@ -50,6 +50,9 @@
         <h2>2. Serverstandort & Hosting der Auszugsverarbeitung (Hetzner)</h2>
         <p>Die Auszüge werden serverseitig bei der <strong>Hetzner Online GmbH</strong> (Industriestr. 25, 91710 Gunzenhausen, Deutschland) in <strong>Nürnberg, Deutschland</strong> verarbeitet. Die Übertragung an unsere API erfolgt verschlüsselt über HTTPS. Die Auszugsinhalte werden auf diesem Server nicht dauerhaft gespeichert.</p>
 
+        <p><strong>Technische Verbindungsdaten</strong> · Beim Öffnen der Erweiterung prüft sie die Erreichbarkeit von <code>api.statement2muster.com</code>. Schon dabei und bei weiteren API-Aufrufen erhält der Server die IP-Adresse. Für Betrieb, Fehlerdiagnose und Schutz vor Missbrauch können die IP-Adresse, der Zeitpunkt, die angefragte Adresse, der Statuscode und Angaben zum Browser in technischen Protokollen stehen. Die Erweiterung fragt keine GPS-Koordinaten ab und liest weder besuchte Webseiten noch den Browserverlauf aus.</p>
+        <p>Das Zugriffsprotokoll des vorgeschalteten Webservers ist auf tägliche Rotation mit 14 archivierten Protokolldateien eingestellt. Die Anwendung führt eigene Betriebsprotokolle. Für diese gilt die Zehn-Minuten-Frist der Konvertierungsergebnisse nicht. Die hochgeladenen Dateien und erzeugten CSV-Inhalte gehören nicht zum Zugriffsprotokoll.</p>
+
         <h2>3. Besonderheiten bei Nutzung über OpenAI ChatGPT (Custom GPT Action)</h2>
         <p>Bei Nutzung unseres Dienstes über das Custom GPT im OpenAI GPT Store gelten folgende ergänzende Bestimmungen:</p>
         <ul>
@@ -60,17 +63,19 @@
         <h2>4. Authentifizierung, Support-Kommunikation & Dienstleister</h2>
         <p>Für administrative Abläufe und die Kommunikation setzen wir folgende Dienstleister ein:</p>
         <ul>
+          <li><strong>Konto und Kontingent</strong> · Für Anmeldung, Zugangskontrolle und Abrechnung speichert der Dienst die E-Mail-Adresse, eine interne Kontokennung, Anmelde- und Sperrstatus, Tarif und Kontingent. Zum Schutz vor doppelter Belastung werden Vorgangskennungen, technische Prüfsummen, Dateianzahl, Zeitpunkt und Bearbeitungsstatus gespeichert. Diese Kontodaten und Nutzungsnachweise bleiben über die Laufzeit des Ergebnis-Caches hinaus erhalten. Die Zehn-Minuten-Frist bei Einmalcodes bezeichnet deren Gültigkeit. Auskunft und Löschung können Sie über den Kontakt in Abschnitt 7 anfordern.</li>
+          <li><strong>Optionale Google-Anmeldung auf der Website</strong> · Wenn Sie diese Methode wählen, leitet die Website Sie zur Anmeldung bei Google weiter und fordert die Kontokennung, die E-Mail-Adresse und grundlegende Profildaten an. Für die Verknüpfung speichert der Dienst die Kennung des Anbieters und die Zuordnung zum lokalen Konto. Bei der ersten Verknüpfung wird Ihre E-Mail-Adresse zusätzlich mit einem Einmalcode bestätigt. Auszüge werden bei der Anmeldung nicht an Google übermittelt. Weitere Informationen finden Sie in der <a href="https://policies.google.com/privacy?hl=de" rel="noopener noreferrer">Datenschutzerklärung von Google</a>.</li>
           <li><strong>Plus Five Five, Inc. (dba Resend, Delaware, USA):</strong> Zur Zustellung passwortloser 6-stelliger Login-Einmalcodes (OTP) übermitteln wir Ihre geschäftliche E-Mail-Adresse und den temporären Einmalcode an Resend. Die Codes verfallen automatisch nach 10 Minuten. Die Datenübermittlung ist durch das Resend Data Processing Addendum (DPA, Fassung vom 27. August 2026) auf Basis der Standardvertragsklauseln der EU-Kommission (SCCs) gemäß Art. 46 Abs. 2 lit. c DSGVO rechtlich abgesichert. Der Konvertierungspfad leitet niemals Auszugsdaten an Resend.</li>
           <li><strong>Support per E-Mail</strong> · Eingehende Nachrichten an <code>support@statement2muster.com</code> werden über ImprovMX weitergeleitet. Dabei verarbeitet der Dienst die E-Mail-Adressen, den Nachrichtentext und gegebenenfalls Anhänge. Details finden Sie in den <a href="https://improvmx.com/transparency/privacy-policy/" rel="noopener noreferrer">Datenschutzhinweisen von ImprovMX</a>. Die Speicherfristen der Auszugsverarbeitung gelten nicht für E-Mails. Bitte senden Sie keine Kontoauszüge, Mandantendaten, Zahlungsdaten oder Anmeldecodes. Versehentlich eingesandte Beispieldateien werden nach Klärung der Anfrage manuell gelöscht.</li>
         </ul>
 
         <h2>5. Zahlungsabwicklung & Lizenzabrechnung (Stripe)</h2>
-        <p>Abrechnungen von Abonnements und Einmalkäufen (Lifetime-Lizenzen) erfolgen über <strong>Stripe Payments Europe, Ltd.</strong> (1 Grand Canal Street Lower, Grand Canal Dock, Dublin, D02 H210, Irland). Zahlungsdaten (Kreditkarten, Bankverbindungen) werden direkt über die nach PCI-DSS Level 1 zertifizierten Schnittstellen von Stripe eingegeben. Auf unseren Servern werden keine vollständigen Zahlungsdaten gespeichert, sondern lediglich kaufmännische Referenz-IDs (Stripe Customer ID, Subscription ID) zur Freischaltung des entsprechenden Kontingents.</p>
+        <p>Abrechnungen von Abonnements und Einmalkäufen (Lifetime-Lizenzen) erfolgen über <strong>Stripe Payments Europe, Ltd.</strong> (1 Grand Canal Street Lower, Grand Canal Dock, Dublin, D02 H210, Irland). Zahlungsdaten (Kreditkarten, Bankverbindungen) werden direkt über die nach PCI-DSS Level 1 zertifizierten Schnittstellen von Stripe eingegeben. Auf unseren Servern werden keine vollständigen Zahlungsdaten gespeichert, sondern kaufmännische Referenz-IDs, Zahlungsstatus und Laufzeiten zur Zuordnung und Freischaltung des entsprechenden Kontingents.</p>
 
         <h2>6. Lokale Speicherung im Browser und in den Erweiterungen</h2>
         <p>Wir verzichten vollständig auf zustimmungspflichtige Tracking-Cookies, Marketing-Pixel oder externe Analysewerkzeuge (kein Google Analytics, kein Meta Pixel):</p>
         <ul>
-          <li><strong>Anmeldung und Formatwahl</strong> · Das Webangebot hält das Sitzungstoken im <code>sessionStorage</code> des Tabs. Die Erweiterungen nutzen für die Anmeldung den Sitzungsspeicher des Browsers. Das Token ist zehn Minuten gültig. Das gewählte Exportformat bleibt lokal im jeweiligen Browser gespeichert.</li>
+          <li><strong>Anmeldung und Formatwahl</strong> · Das Webangebot hält das Sitzungstoken im <code>sessionStorage</code> des Tabs. Die Erweiterungen nutzen für die Anmeldung den Sitzungsspeicher des Browsers. Das Token ist zehn Minuten gültig. Das gewählte Exportformat bleibt lokal im jeweiligen Browser gespeichert. Für den eingeschränkten Offlinebetrieb speichern die Erweiterungen außerdem den lokalen Verbrauch des Offlinekontingents.</li>
           <li><strong>Lokale Historie der Chrome- und Firefox-Erweiterungen (bis zu 15 Konvertierungen):</strong> Mit Ihrer Auswahl „Diese CSV im lokalen Verlauf behalten“ speichert die Erweiterung je Konto bis zu 15 Konvertierungsergebnisse. Diese Auswahl ist standardmäßig deaktiviert. Lokale Offline-Konvertierungen ohne Anmeldung haben einen eigenen Verlauf, der auch ältere Einträge aus früheren Versionen enthalten kann. Gespeichert werden: Dateiname, Transaktionsanzahl, Gesamtsumme, Zeitstempel sowie der <strong>vollständige erzeugte CSV-Text</strong>. Diese Daten werden <strong>ausschließlich lokal auf Ihrem Endgerät</strong> im Speicher Ihres eigenen Browsers (<code>chrome.storage.local</code>) abgelegt und bleiben sitzungsübergreifend erhalten. Sie werden niemals an unsere Server übertragen. Mit „Verlauf leeren“ löschen Sie den jeweils angezeigten Verlauf. Zum Öffnen einer Vorschau in einem neuen Tab wird das Ergebnis kurz im Sitzungsspeicher zwischengespeichert.</li>
         </ul>
 
@@ -93,7 +98,7 @@
 
   <!-- Grounded Unified Footer -->
   <footer class="legal-page-footer">
-    <p>© 2026 Grecciani Labs • Statement2Muster DACH. Alle Rechte vorbehalten. 100% In-Memory & DSGVO-konform.</p>
+    <p>© 2026 Grecciani Labs • Statement2Muster DACH. Alle Rechte vorbehalten.</p>
   </footer>
 </body>
 </html>
