@@ -6,8 +6,6 @@
    The browser extension has its own stylesheet and is not affected.
    ========================================================================== */
 
-@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;1,8..60,400&display=swap");
-
 /* ---------- Tokens ---------- */
 :root {
   color-scheme: light;
@@ -566,9 +564,21 @@ body:has(.legal-nav-bar) { display: flex; flex-direction: column; }
 .btn-return-home { display: inline-flex; align-items: center; height: 36px; padding: 0 14px; border: 1px solid var(--border-control); border-radius: var(--radius-sm); background: var(--paper-raised); color: var(--ink); text-decoration: none; font: 600 13px/20px var(--font-sans); }
 .btn-return-home:hover { background: var(--paper-sunk); color: var(--ink); }
 .legal-main-wrap { flex: 1; width: 100%; max-width: 880px; margin: var(--space-6) auto var(--space-8); padding: 0 var(--space-5); }
-.legal-card { background: var(--paper-raised); border: 1px solid var(--rule); border-radius: var(--radius-md); padding: 48px 56px; line-height: 1.7; }
-@media (max-width: 640px) { .legal-card { padding: 28px 20px; } }
+.legal-card { background: var(--paper-raised); border: 1px solid var(--rule); border-radius: var(--radius-md); padding: 48px 56px; line-height: 1.7; overflow-wrap: anywhere; hyphens: auto; }
+.legal-card a, .legal-card code { hyphens: none; }
 .legal-card h1 { font: 400 40px/46px var(--font-serif); letter-spacing: -0.015em; margin-bottom: 8px; color: var(--ink); }
+@media (max-width: 640px) {
+  .legal-main-wrap { padding: 0 12px; margin-top: 16px; }
+  .legal-nav-bar { padding: 0 14px; gap: 8px; }
+  .legal-card { padding: 24px 18px; }
+  .legal-card h1 { font-size: clamp(28px, 7.3vw, 36px); line-height: 1.15; hyphens: manual; text-wrap: balance; }
+  .legal-nav-brand { font-size: 15px; gap: 7px; }
+  .legal-nav-brand img { width: 26px; height: 26px; }
+  .legal-nav-brand .badge-tag { display: none; }
+  .btn-return-home { padding: 0 10px; white-space: nowrap; }
+  .guarantee-badge-box { flex-wrap: wrap; }
+  .legal-card-links > a { max-width: 100%; }
+}
 .legal-subtitle { color: var(--ink-muted); font-size: 15px; line-height: 24px; padding-bottom: 20px; margin-bottom: 28px; border-bottom: 1px solid var(--ink); }
 .legal-card h2 { font: 500 22px/30px var(--font-serif); color: var(--ink); margin: 36px 0 12px; }
 .legal-card h3 { font: 600 16px/24px var(--font-sans); color: var(--ink); margin: 22px 0 8px; }

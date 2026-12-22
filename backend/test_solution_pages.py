@@ -1,6 +1,8 @@
 """The specialized entry pages must offer the same working converter as the home page."""
+import hashlib
 import json
 from pathlib import Path
+import re
 import subprocess
 import sys
 from urllib.parse import urlsplit
@@ -12,6 +14,26 @@ from test_browser_smoke import _serve_dir
 
 ROOT = Path(__file__).resolve().parents[1]
 GUIDES = ("amex-datev", "wise-datev", "paypal-datev", "bmd-konverter")
+
+
+def test_all_public_pages_load_bundled_fonts():
+    site = ROOT / "landing"
+    for page in [*site.glob("*.html"), *site.glob("*.css")]:
+        text = page.read_text(encoding="utf-8")
+        assert "fonts.googleapis.com" not in text and "fonts.gstatic.com" not in text, page
+        if "<!doctype html>" in text.lower():
+            assert 'href="/fonts/fonts.css' in text, page
+
+    fonts = site / "fonts"
+    rules = (fonts / "fonts.css").read_text(encoding="utf-8")
+    files = set(re.findall(r'url\("([a-z0-9.-]+\.woff2)"\)', rules))
+    assert files and files == {file.name for file in fonts.glob("*.woff2")}
+    for name in files:
+        data = (fonts / name).read_bytes()
+        assert data.startswith(b"wOF2")
+        assert name.split(".")[-2] == hashlib.sha256(data).hexdigest()[:10]
+    for family in ("ibm-plex", "source-serif-4", "fraunces"):
+        assert "SIL OPEN FONT LICENSE" in (fonts / f"{family}-OFL.txt").read_text(encoding="utf-8")
 
 
 def test_generated_guides_are_current():
@@ -90,6 +112,7 @@ async def test_entry_points_login_sample_and_export():
                 page = await browser.new_page()
                 await page.route("**/*", local_only)
                 await page.goto(origin)
+                await page.evaluate("document.fonts.ready.then(() => true)")
                 # Cards can be narrow both on phones and at the start of a new grid column.
                 for width in (320, 641, 1001, 1366):
                     await page.set_viewport_size({"width": width, "height": 780})
@@ -105,6 +128,14 @@ async def test_entry_points_login_sample_and_export():
                 await page.keyboard.press("ArrowLeft")
                 await expect(page.locator("#hours-saved")).to_have_text("6,5 Std.")
                 await expect(page.locator("#money-saved")).to_have_text("520 €")
+
+                await page.set_viewport_size({"width": 320, "height": 780})
+                for slug in ("impressum", "datenschutz", "avv", "agb", "widerruf"):
+                    await page.goto(f"{origin}/{slug}.html")
+                    await page.evaluate("document.fonts.ready.then(() => true)")
+                    assert await page.evaluate("document.documentElement.scrollWidth <= innerWidth"), slug
+                    await expect(page.locator(".btn-return-home")).to_have_attribute("href", "/")
+                assert not errors
             finally:
                 await browser.close()
     finally:
