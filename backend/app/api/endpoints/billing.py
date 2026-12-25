@@ -27,4 +27,6 @@ async def stripe_webhook(
     event = verify_stripe_signature(body_bytes, stripe_signature)
     result = await process_stripe_event(db, event)
     
+    # Stripe must never receive 2xx before both the grant and receipt are durable.
+    await db.commit()
     return result

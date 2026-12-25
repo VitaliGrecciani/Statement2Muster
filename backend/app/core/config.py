@@ -7,7 +7,7 @@ from cryptography.hazmat.primitives import serialization
 
 class Settings(BaseSettings):
     PROJECT_NAME: str = "Statement2Muster API"
-    VERSION: str = "1.0.18"
+    VERSION: str = "1.0.19"
     ENVIRONMENT: str = "development"
     
     # Database
@@ -44,7 +44,10 @@ class Settings(BaseSettings):
     STRIPE_SECRET_KEY: str = os.getenv("STRIPE_SECRET_KEY", "sk_test_mock")
     STRIPE_WEBHOOK_SECRET: str = os.getenv("STRIPE_WEBHOOK_SECRET", "whsec_mock")
     
-    # Stripe Price IDs (from verified checkout links)
+    # Required together for Payment Links. Local fixtures retain their own catalog.
+    STRIPE_LINK_STARTER_MONTHLY: str = ""
+    STRIPE_LINK_PRO_MONTHLY: str = ""
+    STRIPE_LINK_LIFETIME: str = ""
     STRIPE_PRICE_STARTER_MONTHLY: str = "price_starter_490"
     STRIPE_PRICE_PRO_MONTHLY: str = "price_pro_2900"
     STRIPE_PRICE_LIFETIME: str = "price_lifetime_8900"

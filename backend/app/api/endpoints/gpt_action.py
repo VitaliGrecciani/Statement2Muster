@@ -15,6 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, and_, or_, func
 
 from app.core.config import settings
+from app.services.stripe_checkout import PAYMENT_LINKS as STRIPE_LINKS
 from app.core.cache import BoundedMemoryCache
 from app.core.security import decode_access_token
 from app.db.session import get_db
@@ -54,11 +55,7 @@ ACTIVATION_NOTICE = (
     "Verwenden Sie Ihre Anmelde-E-Mail. Bei fehlendem Zugang bitte nicht erneut bezahlen. "
     "Kontakt: support@statement2muster.com"
 )
-STRIPE_LINKS = {
-    "starter": "https://buy.stripe.com/cNi6oH9vDcnL2v0dWTebu03",
-    "pro": "https://buy.stripe.com/14AfZh6jr2NbedI6urebu04",
-    "lifetime": "https://buy.stripe.com/14A00j6jrfzX2v0bOLebu05"
-}
+
 
 MAX_FREE_CONVERSIONS = 3
 
