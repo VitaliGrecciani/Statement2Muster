@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Statement2Muster DACH • DATEV & BMD Auszugskonverter",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "Bank- und Kreditkartenauszüge aus PDF und CSV für DATEV und BMD aufbereiten. Mit Vorschau, Saldenprüfung und Export.",
   "permissions": [
     "sidePanel",
