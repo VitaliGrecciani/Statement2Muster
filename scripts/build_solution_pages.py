@@ -135,7 +135,7 @@ def render(home, slug, page):
         ("Wo werden eigene Auszüge verarbeitet?",
          "Die Online-Verarbeitung erfolgt im Arbeitsspeicher auf einem Server in Nürnberg. Das Ergebnis ist bis zu zehn Minuten verfügbar. Kontoinformationen und technische Protokolle haben eigene Speicherfristen."),
         ("Was mache ich, wenn mein Tarif nach der Zahlung nicht aktiv ist?",
-         "Die Freischaltung kann sich verzögern. Melden Sie sich mit der bei Stripe verwendeten E-Mail-Adresse an. Zahlen Sie nicht erneut. Kontaktieren Sie support@statement2muster.com ohne Auszüge, Anmeldecodes oder Zahlungsdaten."),
+         "Ihr Tarif wird automatisch freigeschaltet, sobald Stripe die Zahlung bestätigt. Melden Sie sich mit der bei Stripe verwendeten E-Mail-Adresse an. Fehlt der Tarif trotzdem, zahlen Sie bitte nicht erneut. Kontaktieren Sie support@statement2muster.com ohne Auszüge, Anmeldecodes oder Zahlungsdaten."),
     ]
     body = between(home, "<body>", "        <!-- Illustration: Saldenabgleich -->")
     body = replace_one(body, "<body>", '<body class="s2m-guide">')
