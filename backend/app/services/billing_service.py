@@ -1,3 +1,4 @@
+import asyncio
 import logging
 import datetime
 from typing import Dict, Any, Optional
@@ -6,11 +7,12 @@ from sqlalchemy import select, and_
 from sqlalchemy.ext.asyncio import AsyncSession
 from fastapi import HTTPException, status
 from app.core.config import settings
+from app.services import stripe_checkout
 from app.db.models import Tenant, CustomerMapping, Entitlement, StripeEventInbox
 
 logger = logging.getLogger("statement2muster.billing")
-stripe.api_key = settings.STRIPE_SECRET_KEY
 
+# Local acceptance fixtures and legacy sandbox only. Live uses the bound catalog.
 PRICE_CATALOG = {
     settings.STRIPE_PRICE_STARTER_MONTHLY: {"plan": "starter", "amount_cents": 490, "currency": "eur", "expected_mode": "subscription", "interval": "month"},
     "price_starter_490": {"plan": "starter", "amount_cents": 490, "currency": "eur", "expected_mode": "subscription", "interval": "month"},
@@ -47,77 +49,110 @@ def verify_stripe_signature(payload_bytes: bytes, sig_header: str) -> Dict[str, 
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Invalid payload"
         )
-    except stripe.error.SignatureVerificationError:
+    except stripe.SignatureVerificationError:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Invalid Stripe signature header"
         )
 
 async def process_stripe_event(db: AsyncSession, event: Any) -> Dict[str, Any]:
-    """
-    Idempotently processes Stripe event and updates entitlements (ADR-001).
-    """
+    """Acknowledge only a terminal outcome. Retryable failures leave no receipt."""
     if hasattr(event, "to_dict"):
         event = event.to_dict()
-    elif not isinstance(event, dict):
-        event = dict(event)
-
-    event_id = event.get("id")
-    event_type = event.get("type")
-    
-    if not event_id or not event_type:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Malformed event data")
-
-    # 1. Check idempotency inbox
-    query = select(StripeEventInbox).where(StripeEventInbox.event_id == event_id)
-    res = await db.execute(query)
-    existing_event = res.scalars().first()
-    if existing_event:
-        logger.info(f"Stripe event {event_id} already processed. Skipping.")
-        return {"status": "already_processed", "event_id": event_id}
-
-    # Record into inbox immediately
-    inbox_entry = StripeEventInbox(event_id=event_id, event_type=event_type, status="processing")
-    db.add(inbox_entry)
-    await db.flush()
-
-    event_data = event.get("data", {}).get("object", {})
-    raw_event_created = event.get("created")
-    event_created_ts = raw_event_created if (isinstance(raw_event_created, int) and raw_event_created > 0) else None
-
+    if not isinstance(event, dict) or not event.get("id") or not event.get("type"):
+        raise HTTPException(status_code=400, detail="Malformed event data")
     try:
-        if event_type in ("checkout.session.completed", "checkout.session.async_payment_succeeded"):
-            await _handle_checkout_completed(
-                db,
-                event_data,
-                is_async_success=(event_type == "checkout.session.async_payment_succeeded"),
-                event_created_ts=event_created_ts
-            )
-        elif event_type == "invoice.paid":
-            await _handle_invoice_paid(db, event_data, event_created_ts=event_created_ts)
-        elif event_type == "invoice.payment_failed":
-            await _handle_invoice_payment_failed(db, event_data, event_created_ts=event_created_ts)
-        elif event_type == "customer.subscription.updated":
-            await _handle_subscription_updated(db, event_data, event_created_ts=event_created_ts)
-        elif event_type == "customer.subscription.deleted":
-            await _handle_subscription_deleted(db, event_data, event_created_ts=event_created_ts)
-        elif event_type == "charge.refunded":
-            await _handle_charge_refunded(db, event_data, event_created_ts=event_created_ts)
-        
-        inbox_entry.status = "processed"
-        await db.flush()
-        return {"status": "success", "event_id": event_id, "type": event_type}
+        stripe_checkout.require_mode(event)
+        return await _process_event(db, event)
+    except (stripe_checkout.RetryBilling, TimeoutError):
+        await db.rollback()
+        logger.warning("Stripe delivery needs retry (%s)", event["type"])
+        raise HTTPException(status_code=503, detail="Billing verification unavailable") from None
+    except Exception as exc:
+        await db.rollback()
+        logger.error("Stripe delivery failed (%s, %s)", event["type"], type(exc).__name__)
+        raise HTTPException(status_code=500, detail="Billing processing failed") from None
 
-    except Exception as e:
-        logger.error(f"Error handling Stripe event {event_id} ({event_type}): {e}", exc_info=True)
-        inbox_entry.status = "failed"
+
+async def _process_event(db, event):
+    event_id = event["id"]
+    event_type = event["type"]
+    event_data = (event.get("data") or {}).get("object") or {}
+    raw_ts = event.get("created")
+    created = raw_ts if type(raw_ts) is int and raw_ts > 0 else None
+    duplicate = {"status": "already_processed", "event_id": event_id}
+    if await db.get(StripeEventInbox, event_id):
+        return duplicate
+
+    # Resolve before taking SQLite's write lock. Signed events can be duplicated,
+    # arrive out of order or be missing line_items. The API is read only.
+    linked = stripe_checkout.uses_payment_links()
+    outcome = "processed"
+    snapshot = None
+    if linked:
+        if not created:
+            raise stripe_checkout.RetryBilling()
+        if event_type != "charge.refunded":
+            try:
+                async with asyncio.timeout(15):
+                    snapshot = await stripe_checkout.resolve_event(event_type, event_data)
+            except stripe_checkout.SkipBilling as exc:
+                outcome = exc.status
+    elif (event_type in stripe_checkout.CHECKOUT
+          and (event_data.get("payment_status") == "paid" or event_type == stripe_checkout.CHECKOUT[1])
+          and not (event_data.get("line_items") or {}).get("data")
+          and not settings.STRIPE_SECRET_KEY.startswith("sk_test_mock")):
+        sid = stripe_checkout.identifier(event_data.get("id"), "cs_test_")
+        items = await stripe_checkout.read_stripe("checkout/sessions/" + sid + "/line_items", [("limit", 2)])
+        if not items.get("data"):
+            raise stripe_checkout.RetryBilling()
+        event_data = {**event_data, "line_items": items}
+
+    receipt = dict(event_id=event_id, event_type=event_type, status="processing")
+    dialect = db.get_bind().dialect.name
+    if dialect in ("sqlite", "postgresql"):
+        if dialect == "sqlite":
+            from sqlalchemy.dialects.sqlite import insert
+        else:
+            from sqlalchemy.dialects.postgresql import insert
+        claim = insert(StripeEventInbox).values(**receipt).on_conflict_do_nothing(index_elements=["event_id"])
+        if (await db.execute(claim)).rowcount == 0:
+            return duplicate
+        inbox_entry = await db.get(StripeEventInbox, event_id)
+    else:
+        inbox_entry = StripeEventInbox(**receipt)
+        db.add(inbox_entry)
         await db.flush()
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to process billing event: {str(e)}"
+
+    if linked:
+        if event_type == "charge.refunded":
+            outcome = await stripe_checkout.apply_refund(db, event_data, created)
+        elif snapshot:
+            outcome = await stripe_checkout.apply_snapshot(db, snapshot, created)
+    elif event_type in stripe_checkout.CHECKOUT:
+        await _handle_checkout_completed(
+            db, event_data, is_async_success=event_type == stripe_checkout.CHECKOUT[1], event_created_ts=created
         )
+    else:
+        handler = {
+            "invoice.paid": _handle_invoice_paid,
+            "invoice.payment_failed": _handle_invoice_payment_failed,
+            "customer.subscription.updated": _handle_subscription_updated,
+            "customer.subscription.deleted": _handle_subscription_deleted,
+            "charge.refunded": _handle_charge_refunded,
+        }.get(event_type)
+        if handler:
+            await handler(db, event_data, event_created_ts=created)
+
+    inbox_entry.status = outcome
+    await db.flush()
+    if outcome == "quarantined":
+        logger.warning("Stripe catalog or ownership check failed (%s, %s)", event_type, event_id)
+    return {"status": "success" if outcome == "processed" else outcome, "event_id": event_id, "type": event_type}
+
 
 async def _get_or_create_tenant_by_email(db: AsyncSession, email: str) -> Tenant:
+    email = email.strip().lower()
     query = select(Tenant).where(Tenant.email == email)
     res = await db.execute(query)
     tenant = res.scalars().first()
@@ -205,7 +240,7 @@ async def _handle_checkout_completed(
         return
 
     customer_id = session.get("customer")
-    customer_email = session.get("customer_details", {}).get("email") or session.get("customer_email")
+    customer_email = ((session.get("customer_details") or {}).get("email") or session.get("customer_email") or "").strip().lower()
     client_ref_id = session.get("client_reference_id")
     mode = session.get("mode") # payment or subscription
 
@@ -244,21 +279,11 @@ async def _handle_checkout_completed(
     pi_id = session.get("payment_intent")
 
     # Map price_id to plan_code
-    line_items_data = session.get("line_items", {}).get("data", [])
+    line_items = session.get("line_items") or {}
+    line_items_data = line_items.get("data") or []
     price_id = None
-    if line_items_data:
-        price_id = line_items_data[0].get("price", {}).get("id")
-
-    # Authoritative line items retrieval from Stripe API if missing from webhook payload
-    if not price_id and session_id and settings.STRIPE_SECRET_KEY and settings.STRIPE_SECRET_KEY != "sk_test_mock":
-        try:
-            import stripe
-            stripe.api_key = settings.STRIPE_SECRET_KEY
-            items = stripe.checkout.Session.list_line_items(session_id, limit=5)
-            if items and getattr(items, "data", None):
-                price_id = items.data[0].price.id
-        except Exception as e:
-            logger.warning(f"Could not retrieve authoritative line items from Stripe API for session {session_id}: {e}")
+    if len(line_items_data) == 1 and not line_items.get("has_more") and line_items_data[0].get("quantity", 1) == 1:
+        price_id = _extract_line_price_id(line_items_data[0])
 
     raw_currency = session.get("currency")
     amount_total = session.get("amount_total")
@@ -844,32 +869,18 @@ async def _handle_charge_refunded(db: AsyncSession, charge: Dict[str, Any], even
         query = select(Entitlement).where(or_(*filters))
         ent = (await db.execute(query)).scalars().first()
     
-    # Path 2: Resolve via PaymentIntent → Invoice → Subscription (subscription billing)
-    if not ent and payment_intent_id:
-        try:
-            pi = stripe.PaymentIntent.retrieve(payment_intent_id)
-            pi_dict = pi.to_dict() if hasattr(pi, "to_dict") else {}
-            inv_id = pi_dict.get("invoice")
-            if not inv_id:
-                # Stripe 2025: invoice is on InvoicePayment, not directly on PI
-                # Try to get subscription ID from the PI's metadata
-                sub_id_from_meta = (pi_dict.get("metadata") or {}).get("subscription_id")
-                if sub_id_from_meta:
-                    query2 = select(Entitlement).where(Entitlement.source_id == sub_id_from_meta)
-                    ent = (await db.execute(query2)).scalars().first()
-            if inv_id and not ent:
-                inv = stripe.Invoice.retrieve(inv_id)
-                inv_dict = inv.to_dict() if hasattr(inv, "to_dict") else {}
-                # Support both legacy invoice.subscription and Stripe 2024+
-                sub_id = _extract_subscription_id(inv_dict)
-                if sub_id:
-                    query3 = select(Entitlement).where(Entitlement.source_id == sub_id)
-                    ent = (await db.execute(query3)).scalars().first()
-                    if ent:
-                        logger.info(f"charge.refunded: resolved entitlement for sub {sub_id} via PI {payment_intent_id} → invoice {inv_id}")
-        except Exception as resolve_err:
-            logger.warning(f"charge.refunded: failed to resolve entitlement via PaymentIntent {payment_intent_id}: {resolve_err}")
-    
+    # Legacy sandbox fallback. Live stores the exact PaymentIntent of the
+    # paid invoice instead of trying to infer it from charge metadata.
+    if not ent and payment_intent_id and not settings.STRIPE_SECRET_KEY.startswith("sk_test_mock"):
+        pi_id = stripe_checkout.identifier(payment_intent_id, "pi_")
+        pi = await stripe_checkout.read_stripe("payment_intents/" + pi_id)
+        sub_id = (pi.get("metadata") or {}).get("subscription_id")
+        if pi.get("invoice"):
+            inv_id = stripe_checkout.identifier(pi["invoice"], "in_")
+            sub_id = _extract_subscription_id(await stripe_checkout.read_stripe("invoices/" + inv_id))
+        if sub_id:
+            ent = (await db.execute(select(Entitlement).where(Entitlement.source_id == sub_id))).scalars().first()
+
     if ent:
         # Only cancel if refund is a full refund (amount_refunded == amount)
         amount = charge.get("amount", 0)
