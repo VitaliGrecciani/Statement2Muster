@@ -1757,7 +1757,7 @@ body.full-tab .table-wrapper {
 /* Keep the account, consent and export controls readable in a narrow sidebar. */
 .glass-modal { max-height: calc(100dvh - 32px); overflow-y: auto; overscroll-behavior: contain; }
 .modal-brand-header { padding-inline: 8px; }
-.billing-note { font-size: 12px; line-height: 1.5; color: #ffe3b2; overflow-wrap: anywhere; }
+.billing-note { font-size: 12px; line-height: 1.5; color: #cbd5e0; overflow-wrap: anywhere; }
 .billing-note a { color: inherit; }
 .limit-main-label { white-space: normal; overflow-wrap: anywhere; line-height: 1.4; }
 .btn-auth-pill { max-width: 46%; }
