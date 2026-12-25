@@ -20,7 +20,7 @@ from app.core.cache import BoundedMemoryCache
 from app.core.security import decode_access_token
 from app.db.session import get_db
 from app.db.models import Tenant, Entitlement, UsageReservation
-from app.services.quota_service import check_and_reserve_quota, commit_quota, release_quota
+from app.services.quota_service import check_and_reserve_quota, commit_quota, is_expired, release_quota
 from app.schemas.canonical import CanonicalTransaction
 from app.exporters.datev import export_to_datev_csv
 from app.exporters.bmd import export_to_bmd_csv
@@ -51,7 +51,7 @@ _anon_quota_lock = threading.Lock()
 
 # Standard verified Stripe pricing checkout links
 ACTIVATION_NOTICE = (
-    "Freischaltung verzögert. Nach der Zahlung kann eine manuelle Prüfung nötig sein. "
+    "Der Tarif wird automatisch freigeschaltet, sobald Stripe die Zahlung bestätigt. "
     "Verwenden Sie Ihre Anmelde-E-Mail. Bei fehlendem Zugang bitte nicht erneut bezahlen. "
     "Kontakt: support@statement2muster.com"
 )
@@ -413,10 +413,8 @@ async def resolve_verified_tenant(
     for ent in all_ents:
         if not ent.plan_code:
             continue
-        if ent.valid_until is not None:
-            exp = ent.valid_until if ent.valid_until.tzinfo else ent.valid_until.replace(tzinfo=datetime.timezone.utc)
-            if exp <= now_utc:
-                continue
+        if is_expired(ent, now_utc):
+            continue
         valid_ents.append(ent)
 
     if not valid_ents:

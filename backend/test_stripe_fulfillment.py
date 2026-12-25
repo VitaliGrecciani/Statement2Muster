@@ -6,11 +6,14 @@ import json
 import time
 import uuid
 from copy import deepcopy
+from datetime import datetime, timedelta, timezone
+from types import SimpleNamespace
 
 import pytest
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy import select
 
+from app.api.endpoints.gpt_action import resolve_verified_tenant
 from app.core.config import settings
 from app.core.security import create_access_token
 from app.db.models import Tenant, Entitlement, StripeEventInbox
@@ -247,6 +250,43 @@ async def test_renewal_failed_then_paid_and_deleted(monkeypatch):
     assert (await deliver(s.event("customer.subscription.deleted", s.sub))).status_code == 200
     assert await s.access() == "trial"
     assert (await deliver(s.event("invoice.paid", s.invoice, s.now - 1))).status_code == 200
+    assert await s.access() == "trial"
+
+
+async def test_renewal_window_keeps_access_until_invoice_settles(monkeypatch):
+    """Stripe charges a renewal about an hour after the paid period has ended."""
+    s = Purchase("starter", monkeypatch)
+    await s.user()
+    assert (await deliver(s.event())).status_code == 200
+
+    async def period_ended(hours):
+        async with async_session_maker() as db:
+            grant = (await db.execute(select(Entitlement).where(
+                Entitlement.source_id == s.sub_id))).scalar_one()
+            grant.valid_until = grant.paid_through = (
+                datetime.now(timezone.utc) - timedelta(hours=hours)).replace(tzinfo=None)
+            await db.commit()
+
+    async def gpt_plan():
+        request = SimpleNamespace(state=SimpleNamespace(tenant={"tenant_id": s.tid}), headers={})
+        async with async_session_maker() as db:
+            tenant = await resolve_verified_tenant(request, None, db)
+            return tenant and tenant[1]
+
+    await period_ended(2)
+    assert await s.access() == "starter"
+    assert await gpt_plan() == "starter"
+
+    # The window is bounded: a lost webhook must not grant access indefinitely.
+    await period_ended(25)
+    assert await gpt_plan() != "starter"
+    assert await s.access() == "trial"
+
+    # A failed charge or a cancellation ends access without waiting for the window.
+    await period_ended(2)
+    s.sub.update(status="past_due")
+    s.invoice.update(status="open", amount_paid=0)
+    assert (await deliver(s.event("invoice.payment_failed", s.invoice))).status_code == 200
     assert await s.access() == "trial"
 
 

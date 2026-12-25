@@ -719,7 +719,7 @@ body:has(.legal-nav-bar) { display: flex; flex-direction: column; }
 .s2m-result-tools .s2m-btn, .s2m-result .s2m-btn { height: auto; min-height: 36px; white-space: normal; }
 #billing-notice { margin-bottom: 24px; text-align: left; font-size: 14px; line-height: 1.55; }
 #billing-notice a { text-decoration: underline; overflow-wrap: anywhere; }
-.s2m-activation { color: var(--warning); font-size: 13px; line-height: 1.4; }
+.s2m-activation { color: var(--ink-muted); font-size: 13px; line-height: 1.4; }
 .s2m-card__body, .s2m-result-wrap, .s2m-card, .s2m-result > * { min-width: 0; }
 .s2m-alert { overflow-wrap: anywhere; }
 .s2m-btn:disabled { opacity: .55; cursor: not-allowed; }

@@ -8,6 +8,20 @@ from app.core.config import settings
 
 PLAN_PRIORITY = {"lifetime": 1, "pro": 2, "starter": 3, "kanzlei_trial": 4, "trial": 5}
 
+# Stripe finalizes and charges a renewal invoice about an hour after the paid
+# period ends. Keep an active, previously paid subscription usable meanwhile.
+# payment_failed, cancellation and refund events change its status immediately.
+RENEWAL_WINDOW = datetime.timedelta(hours=24)
+
+def is_expired(ent: Entitlement, now: datetime.datetime) -> bool:
+    """Whether an active entitlement has run out at `now` (timezone-aware)."""
+    if ent.valid_until is None:
+        return False
+    end = ent.valid_until if ent.valid_until.tzinfo else ent.valid_until.replace(tzinfo=datetime.timezone.utc)
+    if ent.source_type == "subscription" and ent.has_authoritative_period:
+        end += RENEWAL_WINDOW
+    return end <= now
+
 async def get_or_create_trial_entitlement(db: AsyncSession, tenant_id: str) -> Entitlement:
     """Ensures each tenant has an initial trial or active entitlement, prioritizing paid plans."""
     now = datetime.datetime.now(datetime.timezone.utc)
@@ -22,10 +36,8 @@ async def get_or_create_trial_entitlement(db: AsyncSession, tenant_id: str) -> E
         for e in all_ents:
             if not e.plan_code or e.plan_code.lower() not in PLAN_PRIORITY:
                 continue
-            if e.valid_until is not None:
-                exp = e.valid_until if e.valid_until.tzinfo else e.valid_until.replace(tzinfo=datetime.timezone.utc)
-                if exp <= now:
-                    continue
+            if is_expired(e, now):
+                continue
             valid_ents.append(e)
         if valid_ents:
             valid_ents.sort(key=lambda e: PLAN_PRIORITY.get(e.plan_code.lower(), 99))
